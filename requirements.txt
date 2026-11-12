@@ -1,5 +1,5 @@
 # === Core ===
-Django>=5.0,<5.2
+Django>=5.2.8,<6.0
 
 # === Config / Env ===
 django-environ>=0.11,<0.13

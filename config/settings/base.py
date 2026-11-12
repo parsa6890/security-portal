@@ -40,8 +40,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    # اپ‌ها رو در فازهای بعد اضافه می‌کنیم:
-    # "apps.accounts",
+    "apps.accounts",
     # "apps.tasks",
     # "apps.minutes",
     # "apps.shifts",
@@ -94,7 +93,7 @@ DATABASES = {
 }
 
 # === احراز هویت ===
-# AUTH_USER_MODEL = "accounts.User"   # از فاز ۱ فعال می‌شه
+AUTH_USER_MODEL = "accounts.User"
 
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",   # باید اول باشه
