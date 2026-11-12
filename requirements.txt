@@ -1,0 +1,15 @@
+# === Core ===
+Django>=5.0,<5.2
+
+# === Config / Env ===
+django-environ>=0.11,<0.13
+
+# === Persian / Jalali ===
+jdatetime>=4.1,<6
+django-jalali>=7.0
+
+# === Security ===
+django-axes>=6.5,<8
+
+# === Forms / UI helpers ===
+django-widget-tweaks>=1.5,<2
