@@ -41,11 +41,11 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "apps.accounts",
+    "apps.core",
     # "apps.tasks",
     # "apps.minutes",
     # "apps.shifts",
     # "apps.requests",
-    # "apps.core",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -61,6 +61,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",              # django-axes (قفل حساب)
+      "apps.core.middleware.ActivityLogMiddleware",  # لاگ فعالیت
 ]
 
 ROOT_URLCONF = "config.urls"

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}ورود به سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
+    <!-- پس‌زمینه‌ی گرادیانی -->
+    <div class="absolute inset-0 bg-gradient-to-br from-darkbg via-[#0f1830] to-darkbg"></div>
+    <div class="absolute inset-0 opacity-5"
+         style="background-image: linear-gradient(#c9971b 1px, transparent 1px), linear-gradient(90deg, #c9971b 1px, transparent 1px); background-size: 40px 40px;">
+    </div>
+
+    <!-- کارت لاگین -->
+    <div class="relative z-10 w-full max-w-md">
+        <div class="bg-darkcard border border-darkborder rounded-2xl shadow-2xl p-8 backdrop-blur">
+
+            <!-- لوگو -->
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center mb-4 shadow-lg shadow-brand-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-white">سامانه حراست</h1>
+                <p class="text-sm text-gray-400 mt-2">لطفاً وارد حساب کاربری خود شوید</p>
+            </div>
+
+            <!-- پیام خطا -->
+            {% if form.errors %}
+            <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3 mb-4">
+                نام کاربری یا رمز عبور اشتباه است.
+            </div>
+            {% endif %}
+
+            {% if next %}
+            <div class="bg-yellow-900/30 border border-yellow-700 text-yellow-300 text-sm rounded-lg p-3 mb-4">
+                برای دسترسی به این صفحه باید وارد شوید.
+            </div>
+            {% endif %}
+
+            <!-- فرم -->
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+
+                <div>
+                    <label for="id_username" class="block text-sm font-medium text-gray-300 mb-2">
+                        نام کاربری
+                    </label>
+                    <input type="text" name="username" id="id_username" required autofocus
+                           class="w-full bg-darkbg border border-darkborder rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+                           placeholder="نام کاربری خود را وارد کنید">
+                </div>
+
+                <div>
+                    <label for="id_password" class="block text-sm font-medium text-gray-300 mb-2">
+                        رمز عبور
+                    </label>
+                    <input type="password" name="password" id="id_password" required
+                           class="w-full bg-darkbg border border-darkborder rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+                           placeholder="رمز عبور خود را وارد کنید">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold py-3 rounded-lg transition duration-200 shadow-lg shadow-brand-500/20">
+                    ورود به سامانه
+                </button>
+            </form>
+
+            <p class="text-xs text-gray-500 text-center mt-6">
+                © {% now "Y" %} واحد حراست — تمامی حقوق محفوظ است
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

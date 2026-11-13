@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+
+    <!-- سایدبار -->
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <!-- لوگو -->
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+
+        <!-- منو -->
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'home' %}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="text-sm font-medium">داشبورد</span>
+            </a>
+
+            <!-- آیتم‌های آینده (فازهای بعد) -->
+            <div class="px-4 py-2 text-xs text-gray-600 mt-4">به‌زودی...</div>
+        </nav>
+
+        <!-- فوتر سایدبار -->
+        <div class="p-4 border-t border-darkborder">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold text-sm">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </p>
+                    <p class="text-xs text-brand-400">{{ user_role_display }}</p>
+                </div>
+            </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="flex items-center justify-center gap-2 w-full bg-red-900/20 hover:bg-red-900/40 border border-red-800/50 text-red-400 text-sm py-2 rounded-lg transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        خروج
+                    </button>
+                </form>
+        </div>
+    </aside>
+
+    <!-- محتوای اصلی -->
+    <main class="flex-1 overflow-y-auto">
+        <!-- هدر بالا -->
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4">
+            <h1 class="text-xl font-bold text-white">داشبورد</h1>
+            <p class="text-sm text-gray-400 mt-1">خوش آمدید، {{ request.user.get_full_name|default:request.user.username }}</p>
+        </header>
+
+        <!-- محتوا -->
+        <div class="p-8 space-y-6">
+
+            <!-- کارت‌های آماری -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-darkcard border border-darkborder rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-white">۰</p>
+                    <p class="text-sm text-gray-400 mt-1">وظایف باز</p>
+                </div>
+
+                <div class="bg-darkcard border border-darkborder rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-white">—</p>
+                    <p class="text-sm text-gray-400 mt-1">شیفت امروز</p>
+                </div>
+
+                <div class="bg-darkcard border border-darkborder rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-white">۰</p>
+                    <p class="text-sm text-gray-400 mt-1">درخواست‌های در انتظار</p>
+                </div>
+
+                <div class="bg-darkcard border border-darkborder rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-white">{{ request.user.get_role_display }}</p>
+                    <p class="text-sm text-gray-400 mt-1">نقش شما</p>
+                </div>
+            </div>
+
+            <!-- پیام خوش‌آمد -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <h2 class="text-lg font-bold text-white mb-3">به سامانه حراست خوش آمدید 👋</h2>
+                <p class="text-gray-400 text-sm leading-7">
+                    این سامانه در حال توسعه است. به‌زودی بخش‌های وظایف، شیفت‌بندی، صورت‌جلسه و درخواست‌ها به این داشبورد اضافه می‌شوند.
+                </p>
+            </div>
+
+        </div>
+    </main>
+</div>
+{% endblock %}

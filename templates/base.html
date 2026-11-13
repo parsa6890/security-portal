@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سامانه حراست{% endblock %}</title>
+
+    <!-- فونت وزیرمتن -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50:  '#fdf8e7',
+                            100: '#faedc2',
+                            200: '#f6dd88',
+                            300: '#efc94e',
+                            400: '#e5b427',
+                            500: '#c9971b',
+                            600: '#a57617',
+                            700: '#7f5917',
+                            800: '#5c4018',
+                            900: '#3b2a15',
+                        },
+                        darkbg: '#0a0f1c',
+                        darkcard: '#111a2e',
+                        darkborder: '#1f2a44',
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0f1c; }
+        ::-webkit-scrollbar-thumb { background: #1f2a44; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c9971b; }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-darkbg text-gray-100 min-h-screen">
+    {% block body %}{% endblock %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
