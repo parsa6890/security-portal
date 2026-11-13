@@ -42,7 +42,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.accounts",
     "apps.core",
-    # "apps.tasks",
+    "apps.tasks",
     # "apps.minutes",
     # "apps.shifts",
     # "apps.requests",
