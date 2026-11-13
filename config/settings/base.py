@@ -44,7 +44,7 @@ LOCAL_APPS = [
     "apps.core",
     "apps.tasks",
     "apps.minutes",
-    # "apps.shifts",
+    "apps.shifts",
     # "apps.requests",
 ]
 

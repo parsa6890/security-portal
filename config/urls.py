@@ -14,10 +14,8 @@ from apps.core.views import home
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    # صفحه‌ی اصلی
     path("", RedirectView.as_view(pattern_name="home", permanent=False)),
 
-    # لاگین / لاگ‌اوت
     path(
         "login/",
         auth_views.LoginView.as_view(
@@ -32,14 +30,13 @@ urlpatterns = [
         name="logout",
     ),
 
-    # داشبورد
     path("dashboard/", home, name="home"),
 
     # اپ‌ها
     path("tasks/", include("apps.tasks.urls")),
     path("minutes/", include("apps.minutes.urls")),
+    path("shifts/", include("apps.shifts.urls")),
 ]
 
-# سرو کردن فایل‌های media فقط در حالت توسعه
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

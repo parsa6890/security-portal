@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت شیفت‌بندی — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">داشبورد</span>
+            </a>
+            {% if request.user.is_admin_role %}
+            <a href="{% url 'tasks:task_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">مدیریت وظایف</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'tasks:my_tasks' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">وظایف من</span>
+            </a>
+            <a href="{% url 'minutes:minutes_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">صورت‌جلسه‌ها</span>
+            </a>
+            <a href="{% url 'shifts:period_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">شیفت‌بندی</span>
+            </a>
+        </nav>
+        <div class="p-4 border-t border-darkborder">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold text-sm">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
+                    <p class="text-xs text-brand-400">{{ request.user.get_role_display }}</p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center justify-center gap-2 w-full bg-red-900/20 hover:bg-red-900/40 border border-red-800/50 text-red-400 text-sm py-2 rounded-lg transition">خروج</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3">
+            <div>
+                <h1 class="text-xl font-bold text-white">مدیریت شیفت‌بندی</h1>
+                <p class="text-sm text-gray-400 mt-1">لیست دوره‌های شیفت ۲۰ تا ۲۰</p>
+            </div>
+            {% if can_manage %}
+            <a href="{% url 'shifts:period_create' %}" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                دوره جدید
+            </a>
+            {% endif %}
+        </header>
+
+        <div class="p-8 space-y-4">
+            {% if periods %}
+                {% for p in periods %}
+                <div class="bg-darkcard border border-darkborder rounded-xl p-5 hover:border-brand-500/30 transition">
+                    <div class="flex items-start justify-between gap-4 flex-wrap">
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'shifts:period_detail' p.pk %}" class="text-lg font-bold text-white hover:text-brand-400 transition">
+                                {{ p.start_date_jalali }} تا {{ p.end_date_jalali }}
+                            </a>
+                            <div class="flex items-center gap-3 mt-2 text-xs text-gray-500 flex-wrap">
+                                <span>{{ p.total_days }} روز</span>
+                                <span>ثبت‌کننده: {{ p.created_by.get_full_name|default:p.created_by.username }}</span>
+                                {% if p.is_finalized %}
+                                <span class="px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">🔒 قفل‌شده</span>
+                                {% elif p.is_active %}
+                                <span class="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">فعال</span>
+                                {% endif %}
+                                {% if p.is_generated %}
+                                <span class="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">تولید‌شده</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <a href="{% url 'shifts:period_detail' p.pk %}" class="text-xs bg-darkbg hover:bg-darkborder border border-darkborder text-gray-300 px-4 py-2 rounded-lg transition">مشاهده لوحه</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="bg-darkcard border border-darkborder rounded-xl p-12 text-center">
+                <p class="text-gray-400">هنوز هیچ دوره‌ای ایجاد نشده است.</p>
+                {% if can_manage %}
+                <a href="{% url 'shifts:period_create' %}" class="inline-block mt-4 text-brand-400 hover:text-brand-300 text-sm">ایجاد اولین دوره →</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}

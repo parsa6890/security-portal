@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}دوره جدید شیفت — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">داشبورد</span>
+            </a>
+            <a href="{% url 'shifts:period_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">شیفت‌بندی</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4">
+            <h1 class="text-xl font-bold text-white">ایجاد دوره جدید</h1>
+            <p class="text-sm text-gray-400 mt-1">تاریخ دوره و تعیین ۳ گروه ۳ نفره</p>
+        </header>
+
+        <div class="p-8 max-w-5xl">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- تاریخ دوره -->
+                <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                    <h2 class="text-lg font-bold text-white mb-4">بازه‌ی دوره</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.start_date_jalali.label }}</label>
+                            {{ form.start_date_jalali }}
+                            {% if form.start_date_jalali.errors %}<p class="text-xs text-red-400 mt-1">{{ form.start_date_jalali.errors|first }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.end_date_jalali.label }}</label>
+                            {{ form.end_date_jalali }}
+                            {% if form.end_date_jalali.errors %}<p class="text-xs text-red-400 mt-1">{{ form.end_date_jalali.errors|first }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">فرمت تاریخ: YYYY/MM/DD — مثال: 1405/08/20</p>
+                </div>
+
+                <!-- تعیین گروه‌ها -->
+                <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                    <h2 class="text-lg font-bold text-white mb-2">تعیین ۳ گروه ۳ نفره</h2>
+                    <p class="text-sm text-gray-400 mb-4">هر ۹ نفر را به ۳ گروه تقسیم کنید. هر گروه ۲۴ ساعت شیفت دارد.</p>
+
+                    <div class="space-y-6">
+                        {% for g in "123" %}
+                        <div>
+                            <h3 class="text-sm font-bold text-brand-400 mb-3">گروه {{ g }}</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                {% for i in "012" %}
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">نفر {{ i|add:"1" }}</label>
+                                    <select name="group_{{ g }}_member_{{ i }}" class="w-full bg-darkbg border border-darkborder rounded-lg px-3 py-2 text-white text-sm focus:border-brand-500 outline-none">
+                                        <option value="">— انتخاب کنید —</option>
+                                        {% for p in personnel %}
+                                        <option value="{{ p.pk }}">{{ p.get_full_name|default:p.username }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="submit" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">
+                        ایجاد دوره و تولید شیفت‌ها
+                    </button>
+                    <a href="{% url 'shifts:period_list' %}" class="text-gray-400 hover:text-white px-4 py-2.5 transition">انصراف</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}تولید دوباره — سامانه حراست{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-8 bg-darkbg">
+    <div class="bg-darkcard border border-darkborder rounded-xl p-8 max-w-md w-full text-center">
+        <h1 class="text-xl font-bold text-white mb-4">تولید دوباره شیفت‌ها</h1>
+        <p class="text-gray-400 text-sm mb-6">با این کار شیفت‌های فعلی پاک و دوباره تولید می‌شوند. آیا مطمئن هستید؟</p>
+        <form method="post" class="flex items-center justify-center gap-3">
+            {% csrf_token %}
+            <button type="submit" class="bg-brand-600 hover:bg-brand-500 text-white font-bold px-6 py-2.5 rounded-lg transition">تایید</button>
+            <a href="{% url 'shifts:period_detail' period.pk %}" class="text-gray-400 hover:text-white px-4 py-2.5">انصراف</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
