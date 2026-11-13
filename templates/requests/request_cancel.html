@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}لغو درخواست{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-8 bg-darkbg">
+    <div class="bg-darkcard border border-red-700/50 rounded-xl p-8 max-w-md w-full">
+        <h1 class="text-lg font-bold text-white mb-2">لغو درخواست</h1>
+        <p class="text-sm text-gray-400 mb-6">آیا از لغو درخواست «{{ req.subject }}» مطمئن هستید؟</p>
+        <form method="post" class="flex items-center gap-3">
+            {% csrf_token %}
+            <button type="submit" class="bg-red-600 hover:bg-red-500 text-white font-bold px-6 py-2.5 rounded-lg transition">بله، لغو کن</button>
+            <a href="{% url 'personnel_requests:request_detail' req.pk %}" class="text-gray-400 hover:text-white px-4 py-2.5">انصراف</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

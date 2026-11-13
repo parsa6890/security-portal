@@ -10,6 +10,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from apps.core.views import home
+from apps.personnel_requests.views import notification_list
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -36,6 +37,7 @@ urlpatterns = [
     path("tasks/", include("apps.tasks.urls")),
     path("minutes/", include("apps.minutes.urls")),
     path("shifts/", include("apps.shifts.urls")),
+    path("requests/", include("apps.personnel_requests.urls")),
 ]
 
 if settings.DEBUG:

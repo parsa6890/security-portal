@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}بررسی درخواست — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'personnel_requests:all_requests' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">همه درخواست‌ها</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4">
+            <h1 class="text-xl font-bold text-white">بررسی درخواست</h1>
+            <p class="text-sm text-gray-400 mt-1">{{ req.subject }} — {{ req.requester.get_full_name|default:req.requester.username }}</p>
+        </header>
+
+        <div class="p-8 max-w-3xl space-y-6">
+            <!-- خلاصه درخواست -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6 space-y-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-{{ req.type_color }}-500/10 text-{{ req.type_color }}-400 border border-{{ req.type_color }}-500/20">{{ req.get_request_type_display }}</span>
+                </div>
+                <p class="text-sm text-gray-300 leading-7 whitespace-pre-line">{{ req.description }}</p>
+                {% if req.is_leave %}
+                <div class="pt-3 border-t border-darkborder grid grid-cols-3 gap-3 text-sm">
+                    <div><p class="text-gray-500 mb-1">نوع</p><p class="text-gray-300">{{ req.get_leave_type_display }}</p></div>
+                    <div><p class="text-gray-500 mb-1">از</p><p class="text-gray-300">{{ req.leave_start_date|date:"Y-m-d" }}</p></div>
+                    <div><p class="text-gray-500 mb-1">تا</p><p class="text-gray-300">{{ req.leave_end_date|date:"Y-m-d" }}</p></div>
+                </div>
+                {% endif %}
+                {% if req.file %}
+                <div class="pt-3 border-t border-darkborder">
+                    <a href="{% url 'personnel_requests:request_download' req.pk %}" class="text-brand-400 hover:text-brand-300 text-sm">📎 دانلود فایل پیوست</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- فرم بررسی -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-3">{{ form.action.label }}</label>
+                        <div class="space-y-2">
+                            {% for radio in form.action %}
+                            <label class="flex items-center gap-3 bg-darkbg border border-darkborder rounded-lg p-3 cursor-pointer hover:border-brand-500/30 transition">
+                                {{ radio.tag }}
+                                <span class="text-sm text-gray-300">{{ radio.choice_label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {% if form.action.errors %}<p class="text-xs text-red-400 mt-1">{{ form.action.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.manager_comment.label }}</label>
+                        {{ form.manager_comment }}
+                        {% if form.manager_comment.errors %}<p class="text-xs text-red-400 mt-1">{{ form.manager_comment.errors|first }}</p>{% endif %}
+                        <p class="text-xs text-gray-500 mt-1">در صورت رد درخواست، دلیل الزامی است.</p>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-4">
+                        <button type="submit" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">ثبت بررسی</button>
+                        <a href="{% url 'personnel_requests:request_detail' req.pk %}" class="text-gray-400 hover:text-white px-4 py-2.5 transition">انصراف</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
