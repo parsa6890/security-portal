@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}صفحه یافت نشد — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-8 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-darkbg via-[#0f1830] to-darkbg"></div>
+    <div class="relative z-10 text-center max-w-md">
+        <div class="w-24 h-24 mx-auto rounded-full bg-yellow-900/30 border border-yellow-700/50 flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <h1 class="text-4xl font-bold text-white mb-3">۴۰۴</h1>
+        <h2 class="text-xl font-bold text-yellow-400 mb-4">صفحه یافت نشد</h2>
+        <p class="text-gray-400 text-sm leading-7 mb-8">
+            صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است.
+        </p>
+        <div class="flex items-center justify-center gap-3">
+            <a href="{% url 'home' %}" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">بازگشت به داشبورد</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

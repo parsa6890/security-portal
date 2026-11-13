@@ -1,7 +1,7 @@
 """
 ویوهای شیفت‌بندی.
 """
-
+from .exports import export_shift_period_excel
 from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -98,19 +98,20 @@ def period_create(request):
             group_data[g] = [request.POST.get(f"group_{g}_member_{i}") for i in range(3)]
 
         if form.is_valid():
-            # اعتبارسنجی گروه‌ها: همه انتخاب شده و تکراری نباشه
+            # اعتبارسنجی گروه‌ها: حداقل ۱ نفر در هر گروه، بدون تکرار
             all_ids = []
             errors = []
             for g, ids in group_data.items():
-                if any(not i for i in ids):
-                    errors.append(f"گروه {g}: همه‌ی ۳ نفر را انتخاب کنید.")
-                all_ids.extend([i for i in ids if i])
+                valid_ids = [i for i in ids if i]
+                if len(valid_ids) < 1:
+                    errors.append(f"گروه {g}: حداقل ۱ نفر انتخاب کنید.")
+                all_ids.extend(valid_ids)
 
             if len(all_ids) != len(set(all_ids)):
                 errors.append("نمی‌توانید یک نفر را در چند گروه قرار دهید.")
 
-            if len(all_ids) != 9:
-                errors.append("باید دقیقاً ۹ نفر انتخاب شوند.")
+            if len(all_ids) < 1:
+                errors.append("حداقل ۱ نفر باید انتخاب شود.")
 
             if errors:
                 for err in errors:
@@ -121,10 +122,11 @@ def period_create(request):
                     period.created_by = request.user
                     period.save()
 
-                    # ساخت گروه‌ها
+                    # ساخت گروه‌ها (فقط نفرات انتخاب‌شده)
                     for g in [1, 2, 3]:
+                        valid_ids = [i for i in group_data[g] if i]
                         group = ShiftGroup.objects.create(period=period, group_number=g)
-                        group.members.set(group_data[g])
+                        group.members.set(valid_ids)
 
                     # تولید شیفت‌ها
                     _generate_shift_assignments(period)
@@ -271,7 +273,7 @@ def leave_create(request, period_pk):
 
 @role_required("manager", "supervisor")
 def leave_substitute(request, pk):
-    """ثبت جایگزین برای مرخصی"""
+    """ثبت جایگزین برای مرخصی (اختیاری)"""
     leave = get_object_or_404(Leave, pk=pk)
     period = leave.period
 
@@ -280,12 +282,20 @@ def leave_substitute(request, pk):
         return redirect("shifts:period_detail", pk=period.pk)
 
     if request.method == "POST":
+        # اگه کاربر «بدون جایگزین» رو زد
         if "skip" in request.POST:
-            messages.info(request, "بدون جایگزین ذخیره شد.")
+            messages.info(request, "بدون جایگزین ذخیره شد. شیفت خالی می‌مونه.")
             return redirect("shifts:period_detail", pk=period.pk)
 
         form = SubstituteForm(request.POST, leave=leave)
         if form.is_valid():
+            person = form.cleaned_data.get("substitute_person")
+
+            # اگه هیچ‌کس انتخاب نشد، فقط برگرد
+            if not person:
+                messages.info(request, "بدون جایگزین ذخیره شد. شیفت خالی می‌مونه.")
+                return redirect("shifts:period_detail", pk=period.pk)
+
             substitute = form.save(commit=False)
             substitute.leave = leave
             substitute.registered_by = request.user
@@ -297,14 +307,12 @@ def leave_substitute(request, pk):
             )
             messages.success(request, "جایگزین با موفقیت ثبت شد.")
 
-            # اگه می‌خوای بازم جایگزین اضافه کنی
             if "add_another" in request.POST:
                 return redirect("shifts:leave_substitute", pk=leave.pk)
             return redirect("shifts:period_detail", pk=period.pk)
     else:
         form = SubstituteForm(leave=leave)
 
-    # جایگزین‌های فعلی
     existing = leave.substitutes.select_related("substitute_person").all()
 
     return render(request, "shifts/leave_substitute.html", {
@@ -339,3 +347,10 @@ def leave_delete(request, pk):
         "leave": leave,
         "period": period,
     })
+
+@login_required
+def period_export_excel(request, pk):
+    """خروجی Excel لوحه شیفت"""
+    period = get_object_or_404(ShiftPeriod, pk=pk)
+    ActivityLogMiddleware.log(request, "view", f"خروجی Excel لوحه: {period}")
+    return export_shift_period_excel(period)

@@ -38,14 +38,24 @@
                 <h1 class="text-xl font-bold text-white">لوحه شیفت — {{ period.start_date_jalali }} تا {{ period.end_date_jalali }}</h1>
                 <p class="text-sm text-gray-400 mt-1">{{ period.total_days }} روز</p>
             </div>
-            {% if can_manage %}
             <div class="flex items-center gap-2 flex-wrap">
-                <a href="{% url 'shifts:leave_create' period.pk %}" class="bg-yellow-600 hover:bg-yellow-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ثبت مرخصی</a>
-                <a href="{% url 'shifts:period_toggle_lock' period.pk %}" class="bg-red-900/30 hover:bg-red-900/50 border border-red-800/50 text-red-400 text-sm font-medium px-4 py-2 rounded-lg transition">قفل دوره</a>
+                <!-- دکمه Excel: همیشه برای همه -->
+                <a href="{% url 'shifts:period_export_excel' period.pk %}" class="bg-green-900/30 hover:bg-green-900/50 border border-green-800/50 text-green-400 text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    خروجی Excel
+                </a>
+
+                {% if can_manage %}
+                    <!-- دکمه‌های مدیریت: فقط اگه دوره قفل نیست -->
+                    <a href="{% url 'shifts:leave_create' period.pk %}" class="bg-yellow-600 hover:bg-yellow-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ثبت مرخصی</a>
+                    <a href="{% url 'shifts:period_toggle_lock' period.pk %}" class="bg-red-900/30 hover:bg-red-900/50 border border-red-800/50 text-red-400 text-sm font-medium px-4 py-2 rounded-lg transition">قفل دوره</a>
+                {% elif period.is_finalized %}
+                    <!-- نشان قفل: فقط اگه قفل شده و کاربر مدیره -->
+                    <span class="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-sm">🔒 قفل‌شده</span>
+                {% endif %}
             </div>
-            {% elif period.is_finalized %}
-            <span class="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-sm">🔒 قفل‌شده</span>
-            {% endif %}
         </header>
 
         <div class="p-8">
@@ -99,7 +109,12 @@
                                             <span class="text-gray-500">— {{ sub.get_shift_part_display }}</span>
                                         </div>
                                         {% empty %}
-                                        <span class="text-gray-600 text-xs">— (بدون جایگزین)</span>
+                                        <div class="text-xs">
+                                            <span class="text-gray-600">— بدون جایگزین</span>
+                                            {% if can_manage %}
+                                            <a href="{% url 'shifts:leave_substitute' lv.pk %}" class="text-brand-400 hover:text-brand-300 text-[11px] mr-1">(+ افزودن)</a>
+                                            {% endif %}
+                                        </div>
                                         {% endfor %}
                                     {% endfor %}
                                 {% else %}

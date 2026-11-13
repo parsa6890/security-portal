@@ -62,8 +62,12 @@
 
                 <!-- تعیین گروه‌ها -->
                 <div class="bg-darkcard border border-darkborder rounded-xl p-6">
-                    <h2 class="text-lg font-bold text-white mb-2">تعیین ۳ گروه ۳ نفره</h2>
-                    <p class="text-sm text-gray-400 mb-4">هر ۹ نفر را به ۳ گروه تقسیم کنید. هر گروه ۲۴ ساعت شیفت دارد.</p>
+                    <h2 class="text-lg font-bold text-white mb-2">تعیین گروه‌ها</h2>
+                    <p class="text-sm text-gray-400 mb-4">
+                        نفرات را به ۳ گروه تقسیم کنید. هر گروه ۲۴ ساعت شیفت دارد.
+                        <span class="text-brand-400">در هر گروه حداقل ۱ نفر و حداکثر ۳ نفر انتخاب کنید.</span>
+                        (کمتر از ۹ نفر هم مجاز است)
+                    </p>
 
                     <div class="space-y-6">
                         {% for g in "123" %}
@@ -72,9 +76,9 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 {% for i in "012" %}
                                 <div>
-                                    <label class="block text-xs text-gray-400 mb-1">نفر {{ i|add:"1" }}</label>
+                                    <label class="block text-xs text-gray-400 mb-1">نفر {{ i|add:"1" }} (اختیاری برای نفرات ۲ و ۳)</label>
                                     <select name="group_{{ g }}_member_{{ i }}" class="w-full bg-darkbg border border-darkborder rounded-lg px-3 py-2 text-white text-sm focus:border-brand-500 outline-none">
-                                        <option value="">— انتخاب کنید —</option>
+                                        <option value="">— بدون انتخاب —</option>
                                         {% for p in personnel %}
                                         <option value="{{ p.pk }}">{{ p.get_full_name|default:p.username }}</option>
                                         {% endfor %}

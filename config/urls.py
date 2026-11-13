@@ -10,7 +10,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from apps.core.views import home
-from apps.personnel_requests.views import notification_list
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -42,3 +41,8 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# === صفحات خطای سفارشی ===
+handler403 = "apps.core.views.error_403"
+handler404 = "apps.core.views.error_404"
+handler500 = "apps.core.views.error_500"

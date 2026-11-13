@@ -1,7 +1,7 @@
 """
 ویوهای وظایف.
 """
-
+from .exports import export_tasks_excel
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -199,3 +199,16 @@ def task_report(request, pk):
         "form": form,
         "task": task,
     })
+
+@role_required("manager", "supervisor")
+def task_export_excel(request):
+    """خروجی Excel از لیست وظایف"""
+    tasks = Task.objects.select_related("assigned_to", "created_by").all()
+
+    status_filter = request.GET.get("status")
+    if status_filter and status_filter in dict(Task.Status.choices):
+        tasks = tasks.filter(status=status_filter)
+
+    ActivityLogMiddleware.log(request, "view", "خروجی Excel وظایف")
+
+    return export_tasks_excel(tasks)

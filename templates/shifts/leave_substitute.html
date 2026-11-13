@@ -25,7 +25,7 @@
 
     <main class="flex-1 overflow-y-auto">
         <header class="bg-darkcard border-b border-darkborder px-8 py-4">
-            <h1 class="text-xl font-bold text-white">ثبت جایگزین</h1>
+            <h1 class="text-xl font-bold text-white">ثبت جایگزین (اختیاری)</h1>
             <p class="text-sm text-gray-400 mt-1">
                 مرخصی: {{ leave.personnel.get_full_name|default:leave.personnel.username }} — {{ leave.date_jalali }} ({{ leave.get_leave_type_display }})
             </p>
@@ -49,23 +49,25 @@
             {% endif %}
 
             <div class="bg-darkcard border border-darkborder rounded-xl p-6">
-                <h3 class="text-sm font-bold text-white mb-4">افزودن جایگزین جدید</h3>
+                <h3 class="text-sm font-bold text-white mb-1">افزودن جایگزین جدید</h3>
+                <p class="text-xs text-gray-500 mb-4">این مرحله اختیاری است. اگر جایگزینی انتخاب نکنید، شیفت خالی می‌ماند.</p>
+
                 <form method="post" class="space-y-4">
                     {% csrf_token %}
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.substitute_person.label }}</label>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.substitute_person.label }} (اختیاری)</label>
                         {{ form.substitute_person }}
                         {% if form.substitute_person.errors %}<p class="text-xs text-red-400 mt-1">{{ form.substitute_person.errors|first }}</p>{% endif %}
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.shift_part.label }}</label>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.shift_part.label }} (اختیاری)</label>
                         {{ form.shift_part }}
                         {% if form.shift_part.errors %}<p class="text-xs text-red-400 mt-1">{{ form.shift_part.errors|first }}</p>{% endif %}
                     </div>
 
-                    <div class="flex items-center gap-3 pt-2">
+                    <div class="flex items-center gap-3 pt-2 flex-wrap">
                         <button type="submit" name="add_another" value="1" class="bg-brand-600 hover:bg-brand-500 text-white font-medium px-5 py-2 rounded-lg transition">
                             ثبت و افزودن جایگزین دیگر
                         </button>
@@ -79,7 +81,10 @@
 
                 <form method="post">
                     {% csrf_token %}
-                    <button type="submit" name="skip" value="1" class="text-gray-400 hover:text-white text-sm">
+                    <button type="submit" name="skip" value="1" class="text-gray-400 hover:text-white text-sm flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                        </svg>
                         بدون جایگزین ادامه بده (شیفت خالی می‌مونه)
                     </button>
                 </form>

@@ -1,5 +1,5 @@
 """
-ویوهای هسته: داشبورد و home.
+ویوهای هسته: داشبورد و صفحات خطا.
 """
 
 from django.contrib.auth.decorators import login_required
@@ -8,26 +8,20 @@ from django.shortcuts import render
 
 @login_required
 def home(request):
-    """
-    صفحه‌ی اصلی بعد از لاگین — داشبورد با آمار واقعی.
-    """
-    from apps.tasks.models import Task  # ایمپورت داخل تابع برای جلوگیری از circular import
+    """داشبورد"""
+    from apps.tasks.models import Task
 
     user = request.user
 
-    # === آمار بر اساس نقش ===
     if user.is_admin_role:
-        # مدیر/سرپرست: همه‌ی تسک‌ها
         tasks_qs = Task.objects.all()
         my_pending_tasks = 0
     else:
-        # پرسنل: فقط تسک‌های خودش
         tasks_qs = Task.objects.filter(assigned_to=user)
         my_pending_tasks = tasks_qs.filter(
             status__in=[Task.Status.PENDING, Task.Status.IN_PROGRESS]
         ).count()
 
-    # آمار مشترک
     stats = {
         "open_tasks": tasks_qs.filter(
             status__in=[Task.Status.PENDING, Task.Status.IN_PROGRESS]
@@ -45,3 +39,17 @@ def home(request):
     }
 
     return render(request, "core/dashboard.html", context)
+
+
+# === صفحات خطا ===
+
+def error_403(request, exception=None):
+    return render(request, "errors/403.html", status=403)
+
+
+def error_404(request, exception=None):
+    return render(request, "errors/404.html", status=404)
+
+
+def error_500(request):
+    return render(request, "errors/500.html", status=500)

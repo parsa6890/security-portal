@@ -13,3 +13,13 @@ django-axes>=6.5,<8
 
 # === Forms / UI helpers ===
 django-widget-tweaks>=1.5,<2
+
+# === Database (production) ===
+psycopg[binary]>=3.1,<4
+
+# === Excel Export ===
+openpyxl>=3.1,<4
+
+# === Production Server ===
+gunicorn>=21,<24
+whitenoise>=6.6,<7

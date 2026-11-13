@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}خطای سرور — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-8 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-darkbg via-[#0f1830] to-darkbg"></div>
+    <div class="relative z-10 text-center max-w-md">
+        <div class="w-24 h-24 mx-auto rounded-full bg-red-900/30 border border-red-700/50 flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+        </div>
+        <h1 class="text-4xl font-bold text-white mb-3">۵۰۰</h1>
+        <h2 class="text-xl font-bold text-red-400 mb-4">خطای سرور</h2>
+        <p class="text-gray-400 text-sm leading-7 mb-8">
+            متاسفانه خطایی در سرور رخ داده است. لطفاً دوباره تلاش کنید یا با مدیر سیستم تماس بگیرید.
+        </p>
+        <div class="flex items-center justify-center gap-3">
+            <a href="{% url 'home' %}" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">بازگشت به داشبورد</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

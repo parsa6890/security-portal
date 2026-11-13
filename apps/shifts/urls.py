@@ -14,6 +14,7 @@ urlpatterns = [
     path("<int:pk>/", views.period_detail, name="period_detail"),
     path("<int:pk>/regenerate/", views.period_regenerate, name="period_regenerate"),
     path("<int:pk>/toggle-lock/", views.period_toggle_lock, name="period_toggle_lock"),
+    path("<int:pk>/export/excel/", views.period_export_excel, name="period_export_excel"),
 
     # مرخصی
     path("<int:period_pk>/leave/create/", views.leave_create, name="leave_create"),

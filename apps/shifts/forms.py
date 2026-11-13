@@ -109,6 +109,28 @@ class LeaveForm(forms.ModelForm):
             raise forms.ValidationError(_("تاریخ باید داخل بازه‌ی دوره باشد."))
         return val
 
+    def clean(self):
+        cleaned = super().clean()
+        personnel = cleaned.get("personnel")
+        date_j = cleaned.get("date_jalali")
+
+        if personnel and date_j:
+            g = jalali_to_gregorian(date_j)
+            if g and self.period:
+                # چک تکراری بودن
+                from .models import Leave
+                exists = Leave.objects.filter(
+                    period=self.period,
+                    personnel=personnel,
+                    date=g,
+                ).exists()
+                if exists:
+                    raise forms.ValidationError(
+                        _("برای این نفر در این تاریخ قبلاً مرخصی ثبت شده است.")
+                    )
+
+        return cleaned
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         instance.date = jalali_to_gregorian(self.cleaned_data["date_jalali"])
@@ -121,7 +143,7 @@ class LeaveForm(forms.ModelForm):
 
 
 class SubstituteForm(forms.ModelForm):
-    """فرم ثبت جایگزین"""
+    """فرم ثبت جایگزین (اختیاری)"""
 
     class Meta:
         model = Substitute
@@ -138,8 +160,12 @@ class SubstituteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.leave = kwargs.pop("leave", None)
         super().__init__(*args, **kwargs)
+
+        # جایگزین اختیاریه
+        self.fields["substitute_person"].required = False
+        self.fields["shift_part"].required = False
+
         if self.leave:
-            # نفرات غیر از گروهی که مرخصی داده
             exclude_group = self.leave.period.groups.filter(
                 members=self.leave.personnel
             ).first()
@@ -151,3 +177,16 @@ class SubstituteForm(forms.ModelForm):
                 is_active=True,
                 role__in=["guard", "supervisor"],
             ).exclude(id__in=excluded_ids).order_by("first_name", "last_name")
+
+    def clean(self):
+        cleaned = super().clean()
+        person = cleaned.get("substitute_person")
+        part = cleaned.get("shift_part")
+
+        # اگه یکی انتخاب شد، هر دو باید انتخاب بشن
+        if person and not part:
+            self.add_error("shift_part", "لطفاً بخش شیفت را انتخاب کنید.")
+        if part and not person:
+            self.add_error("substitute_person", "لطفاً نفر جایگزین را انتخاب کنید.")
+
+        return cleaned
