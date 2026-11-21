@@ -55,7 +55,7 @@
 
     <!-- محتوای اصلی -->
     <main class="flex-1 overflow-y-auto">
-        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3 pl-20">
             <div>
                 <h1 class="text-xl font-bold text-white">آرشیو صورت‌جلسه‌ها</h1>
                 <p class="text-sm text-gray-400 mt-1">لیست تمام صورت‌جلسه‌های ثبت‌شده</p>
@@ -76,8 +76,11 @@
             <div class="bg-darkcard border border-darkborder rounded-xl p-4">
                 <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <input type="text" name="q" value="{{ search }}" placeholder="جستجو در عنوان..." class="bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white text-sm focus:border-brand-500 outline-none">
-                    <input type="date" name="date_from" value="{{ date_from }}" class="bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white text-sm focus:border-brand-500 outline-none" title="از تاریخ">
-                    <input type="date" name="date_to" value="{{ date_to }}" class="bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white text-sm focus:border-brand-500 outline-none" title="تا تاریخ">
+                    
+                    <input type="text" name="date_from" value="{{ date_from }}" placeholder="از تاریخ (شمسی)" autocomplete="off" data-jdp class="bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white text-sm focus:border-brand-500 outline-none text-center" title="از تاریخ">
+                    
+                    <input type="text" name="date_to" value="{{ date_to }}" placeholder="تا تاریخ (شمسی)" autocomplete="off" data-jdp class="bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white text-sm focus:border-brand-500 outline-none text-center" title="تا تاریخ">
+                    
                     <div class="flex items-center gap-2">
                         <button type="submit" class="bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">فیلتر</button>
                         <a href="{% url 'minutes:minutes_list' %}" class="text-gray-400 hover:text-white text-sm px-4 py-2">پاک کردن</a>
@@ -118,7 +121,7 @@
             </div>
             {% else %}
             <div class="bg-darkcard border border-darkborder rounded-xl p-12 text-center">
-                <p class="text-gray-400">هنوز هیچ صورت‌جلسه‌ای ثبت نشده است.</p>
+                <p class="text-gray-400">هیچ صورت‌جلسه‌ای با این مشخصات یافت نشد.</p>
                 {% if can_create %}
                 <a href="{% url 'minutes:minutes_create' %}" class="inline-block mt-4 text-brand-400 hover:text-brand-300 text-sm">ایجاد اولین صورت‌جلسه →</a>
                 {% endif %}
@@ -127,4 +130,10 @@
         </div>
     </main>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        jalaliDatepicker.startWatch();
+    });
+</script>
 {% endblock %}

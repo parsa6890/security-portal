@@ -1,19 +1,12 @@
 """
 مدل وظایف (Tasks) برای سامانه حراست.
-
-ویژگی‌ها:
-- اختصاص به یک پرسنل توسط مدیر/سرپرست
-- ۴ سطح اولویت
-- ۴ وضعیت
-- ددلاین اختیاری
-- گزارش کار توسط پرسنل
-- Soft delete (برای حسابرسی)
 """
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
 from .managers import TaskManager, AllTasksManager
 
 
@@ -68,6 +61,24 @@ class Task(models.Model):
         _("زمان ثبت گزارش"), null=True, blank=True
     )
 
+    # === امتیازدهی توسط مدیر/سرپرست ===
+    rating = models.PositiveSmallIntegerField(
+        _("امتیاز"),
+        null=True,
+        blank=True,
+        choices=[(i, f"{i} ستاره") for i in range(1, 6)],
+        help_text=_("امتیاز ۱ تا ۵ توسط سرپرست/مدیر پس از انجام وظیفه"),
+    )
+    rated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="rated_tasks",
+        verbose_name=_("امتیازدهنده"),
+    )
+    rated_at = models.DateTimeField(_("زمان امتیازدهی"), null=True, blank=True)
+
     # === Soft delete ===
     is_deleted = models.BooleanField(_("حذف‌شده"), default=False, db_index=True)
     deleted_at = models.DateTimeField(_("زمان حذف"), null=True, blank=True)
@@ -82,9 +93,10 @@ class Task(models.Model):
 
     created_at = models.DateTimeField(_("زمان ایجاد"), auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(_("زمان بروزرسانی"), auto_now=True)
+
     # === Managers ===
-    objects = TaskManager()          # پیش‌فرض: بدون حذف‌شده‌ها
-    all_objects = AllTasksManager()  # همه (شامل حذف‌شده‌ها)
+    objects = TaskManager()
+    all_objects = AllTasksManager()
 
     class Meta:
         verbose_name = _("وظیفه")
@@ -98,17 +110,14 @@ class Task(models.Model):
     def __str__(self):
         return f"{self.title} → {self.assigned_to.get_full_name() or self.assigned_to.username}"
 
-    # === خواص کمکی ===
     @property
     def is_overdue(self):
-        """آیا ددلاین گذشته و هنوز تموم نشده؟"""
         if self.deadline and self.status not in (self.Status.DONE, self.Status.CANCELLED):
             return timezone.now() > self.deadline
         return False
 
     @property
     def priority_color(self):
-        """رنگ Tailwind بر اساس اولویت"""
         return {
             "low": "gray",
             "medium": "blue",
@@ -125,7 +134,6 @@ class Task(models.Model):
             "cancelled": "gray",
         }.get(self.status, "gray")
 
-    # === Manager برای فیلتر کردن soft-deleted ===
     def soft_delete(self, user):
         self.is_deleted = True
         self.deleted_at = timezone.now()

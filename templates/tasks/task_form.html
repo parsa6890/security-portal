@@ -3,10 +3,12 @@
 
 {% block title %}{{ title }} — سامانه حراست{% endblock %}
 
+{% block extra_head %}
+    {{ form.media }}
+{% endblock %}
+
 {% block body %}
 <div class="min-h-screen flex">
-
-    <!-- سایدبار -->
     <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
         <div class="p-6 border-b border-darkborder flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
@@ -44,14 +46,11 @@
             </div>
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
-                <button type="submit" class="flex items-center justify-center gap-2 w-full bg-red-900/20 hover:bg-red-900/40 border border-red-800/50 text-red-400 text-sm py-2 rounded-lg transition">
-                    خروج
-                </button>
+                <button type="submit" class="flex items-center justify-center gap-2 w-full bg-red-900/20 hover:bg-red-900/40 border border-red-800/50 text-red-400 text-sm py-2 rounded-lg transition">خروج</button>
             </form>
         </div>
     </aside>
 
-    <!-- محتوای اصلی -->
     <main class="flex-1 overflow-y-auto">
         <header class="bg-darkcard border-b border-darkborder px-8 py-4">
             <h1 class="text-xl font-bold text-white">{{ title }}</h1>
@@ -59,7 +58,7 @@
 
         <div class="p-8 max-w-3xl">
             <div class="bg-darkcard border border-darkborder rounded-xl p-6">
-                <form method="post" class="space-y-5">
+                <form method="post" enctype="multipart/form-data" class="space-y-5">
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
@@ -69,13 +68,13 @@
                     {% endif %}
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.title.label }}</label>
+                        <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.title.label }}</label>
                         {{ form.title }}
                         {% if form.title.errors %}<p class="text-xs text-red-400 mt-1">{{ form.title.errors|first }}</p>{% endif %}
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.description.label }}</label>
+                        <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.description.label }}</label>
                         {{ form.description }}
                         {% if form.description.errors %}<p class="text-xs text-red-400 mt-1">{{ form.description.errors|first }}</p>{% endif %}
                     </div>
@@ -83,7 +82,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {% if request.user.role != "guard" %}
                         <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.assigned_to.label }}</label>
+                            <label for="{{ form.assigned_to.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.assigned_to.label }}</label>
                             {{ form.assigned_to }}
                             {% if form.assigned_to.errors %}<p class="text-xs text-red-400 mt-1">{{ form.assigned_to.errors|first }}</p>{% endif %}
                         </div>
@@ -95,14 +94,14 @@
                         <input type="hidden" name="assigned_to" value="{{ request.user.pk }}">
                         {% endif %}
                         <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.priority.label }}</label>
+                            <label for="{{ form.priority.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.priority.label }}</label>
                             {{ form.priority }}
                             {% if form.priority.errors %}<p class="text-xs text-red-400 mt-1">{{ form.priority.errors|first }}</p>{% endif %}
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2">{{ form.deadline.label }} (اختیاری)</label>
+                        <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.deadline.label }}</label>
                         {{ form.deadline }}
                         {% if form.deadline.errors %}<p class="text-xs text-red-400 mt-1">{{ form.deadline.errors|first }}</p>{% endif %}
                     </div>
@@ -118,4 +117,9 @@
         </div>
     </main>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        jalaliDatepicker.startWatch();
+    });
+</script>
 {% endblock %}

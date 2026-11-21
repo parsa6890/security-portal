@@ -61,24 +61,26 @@
 
     <!-- محتوای اصلی -->
     <main class="flex-1 overflow-y-auto">
-        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between">
+        <!-- پدینگ سمت چپ برای دکمه‌ها که زیر زنگوله نرن -->
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between gap-4 pl-20">
             <div>
                 <h1 class="text-xl font-bold text-white">مدیریت وظایف</h1>
                 <p class="text-sm text-gray-400 mt-1">لیست تمام وظایف ثبت‌شده در سامانه</p>
             </div>
-            <a href="{% url 'tasks:task_create' %}" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                وظیفه جدید
-            </a>
-
-            <a href="{% url 'tasks:task_export_excel' %}{% if current_status %}?status={{ current_status }}{% endif %}" class="bg-green-900/30 hover:bg-green-900/50 border border-green-800/50 text-green-400 text-sm font-medium px-4 py-2.5 rounded-lg transition flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                خروجی Excel
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'tasks:task_create' %}" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    وظیفه جدید
+                </a>
+                <a href="{% url 'tasks:task_export_excel' %}{% if current_status %}?status={{ current_status }}{% endif %}" class="bg-green-900/30 hover:bg-green-900/50 border border-green-800/50 text-green-400 text-sm font-medium px-4 py-2.5 rounded-lg transition flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    خروجی Excel
+                </a>
+            </div>
         </header>
 
         <div class="p-8 space-y-6">

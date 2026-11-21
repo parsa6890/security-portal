@@ -43,34 +43,24 @@ def jalali_to_gregorian(jalali_str):
         return None
 
 
-def get_period_20_to_20(today=None):
+def get_period_21_to_20(today=None):
     """
-    محاسبه‌ی دوره‌ی ۲۰ تا ۲۰ (شمسی) بر اساس یه تاریخ.
-    برمی‌گردونه: (start_gregorian, end_gregorian, start_jalali_str, end_jalali_str)
+    دوره از ۲۱ ماه جاری تا ۲۰ ماه آینده (شمسی).
     """
     if today is None:
         today = date.today()
 
-    # امروز به شمسی
     today_j = jdatetime.date.fromgregorian(date=today)
     year, month, day = today_j.year, today_j.month, today_j.day
 
-    # تعیین شروع دوره
-    if day >= 20:
-        # دوره از ۲۰ همین ماه شروع می‌شه
-        start_j = jdatetime.date(year, month, 20)
-        # پایان: ۲۰ ماه بعد
-        if month == 12:
-            end_j = jdatetime.date(year + 1, 1, 20)
-        else:
-            end_j = jdatetime.date(year, month + 1, 20)
+    # شروع: ۲۱ همین ماه
+    start_j = jdatetime.date(year, month, 21)
+
+    # پایان: ۲۰ ماه بعد
+    if month == 12:
+        end_j = jdatetime.date(year + 1, 1, 20)
     else:
-        # دوره از ۲۰ ماه قبل شروع شده
-        if month == 1:
-            start_j = jdatetime.date(year - 1, 12, 20)
-        else:
-            start_j = jdatetime.date(year, month - 1, 20)
-        end_j = jdatetime.date(year, month, 20)
+        end_j = jdatetime.date(year, month + 1, 20)
 
     return (
         start_j.togregorian(),

@@ -1,0 +1,25 @@
+{
+  "name": "security-portal",
+  "version": "1.0.0",
+  "description": "\\# Security Portal",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/parsa6890/security-portal.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/parsa6890/security-portal/issues"
+  },
+  "homepage": "https://github.com/parsa6890/security-portal#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

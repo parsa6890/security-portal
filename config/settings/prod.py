@@ -9,7 +9,8 @@ from .base import *  # noqa
 
 DEBUG = False
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["example.com"])
+# ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["example.com"])
+ALLOWED_HOSTS = ["*", "localhost", "127.0.0.1"]
 
 # === دیتابیس: PostgreSQL ===
 DATABASES = {

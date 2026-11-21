@@ -52,8 +52,11 @@
                     <a href="{% url 'shifts:leave_create' period.pk %}" class="bg-yellow-600 hover:bg-yellow-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ثبت مرخصی</a>
                     <a href="{% url 'shifts:period_toggle_lock' period.pk %}" class="bg-red-900/30 hover:bg-red-900/50 border border-red-800/50 text-red-400 text-sm font-medium px-4 py-2 rounded-lg transition">قفل دوره</a>
                 {% elif period.is_finalized %}
-                    <!-- نشان قفل: فقط اگه قفل شده و کاربر مدیره -->
+                    <!-- نشان قفل + دکمه باز کردن با پسورد -->
                     <span class="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-sm">🔒 قفل‌شده</span>
+                    {% if request.user.is_manager %}
+                    <button type="button" onclick="document.getElementById('unlock-modal').classList.remove('hidden')" class="bg-yellow-900/30 hover:bg-yellow-900/50 border border-yellow-800/50 text-yellow-400 text-sm font-medium px-4 py-2 rounded-lg transition">باز کردن قفل</button>
+                    {% endif %}
                 {% endif %}
             </div>
         </header>
@@ -61,9 +64,10 @@
         <div class="p-8">
             <!-- راهنمای رنگ -->
             <div class="flex items-center gap-4 mb-4 text-xs text-gray-500 flex-wrap">
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-brand-500"></span> شیفت امروز</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-brand-500"></span> شیفت</span>
                 <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-yellow-500"></span> مرخصی</span>
                 <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500"></span> جایگزین</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-500"></span> تعطیل (پنجشنبه/جمعه)</span>
             </div>
 
             {% if rows %}
@@ -81,9 +85,19 @@
                     </thead>
                     <tbody>
                         {% for row in rows %}
-                        <tr class="border-b border-darkborder hover:bg-darkbg/50 transition">
+                        <tr class="border-b border-darkborder hover:bg-darkbg/50 transition
+                            {% if row.assignment.weekday_jalali == 'پنج‌شنبه' or row.assignment.weekday_jalali == 'جمعه' %}
+                            bg-red-900/20 border-r-4 border-r-red-500
+                            {% endif %}">
                             <td class="px-4 py-3 text-white font-medium whitespace-nowrap">{{ row.assignment.date_jalali }}</td>
-                            <td class="px-4 py-3 text-gray-400 whitespace-nowrap">{{ row.assignment.weekday_jalali }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap
+                                {% if row.assignment.weekday_jalali == 'پنج‌شنبه' or row.assignment.weekday_jalali == 'جمعه' %}
+                                text-red-400 font-bold
+                                {% else %}
+                                text-gray-400
+                                {% endif %}">
+                                {{ row.assignment.weekday_jalali }}
+                            </td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">گروه {{ row.assignment.group.group_number }}</span>
                                 <p class="text-gray-300 text-xs mt-1">{{ row.assignment.group.members_display }}</p>
@@ -124,6 +138,7 @@
                             {% if can_manage %}
                             <td class="px-4 py-3 whitespace-nowrap">
                                 {% for lv in row.leaves %}
+                                <a href="{% url 'shifts:leave_substitute' lv.pk %}" class="text-xs text-brand-400 hover:text-brand-300 block mb-1">+ جایگزین برای {{ lv.personnel.username }}</a>
                                 <a href="{% url 'shifts:leave_delete' lv.pk %}" class="text-xs text-red-400 hover:text-red-300 block">حذف مرخصی {{ lv.personnel.username }}</a>
                                 {% endfor %}
                             </td>
@@ -141,4 +156,23 @@
         </div>
     </main>
 </div>
+
+<!-- Modal باز کردن قفل -->
+{% if period.is_finalized and request.user.is_manager %}
+<div id="unlock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-darkcard border border-darkborder rounded-xl p-6 max-w-md w-full">
+        <h3 class="text-lg font-bold text-white mb-2">باز کردن قفل دوره</h3>
+        <p class="text-sm text-gray-400 mb-4">برای باز کردن قفل دوره، پسورد مدیر حراست را وارد کنید.</p>
+        <form method="post" action="{% url 'shifts:period_toggle_lock' period.pk %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="password" name="password" required placeholder="پسورد مدیر حراست"
+                   class="w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition">
+            <div class="flex items-center gap-3">
+                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 text-white font-bold px-5 py-2 rounded-lg transition">باز کن</button>
+                <button type="button" onclick="document.getElementById('unlock-modal').classList.add('hidden')" class="text-gray-400 hover:text-white px-4 py-2">انصراف</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

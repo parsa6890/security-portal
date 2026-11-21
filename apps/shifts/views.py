@@ -1,7 +1,7 @@
 """
 ویوهای شیفت‌بندی.
 """
-from .exports import export_shift_period_excel
+
 from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -17,7 +17,7 @@ from apps.core.middleware import ActivityLogMiddleware
 from .forms import ShiftPeriodForm, LeaveForm, SubstituteForm
 from .models import ShiftPeriod, ShiftGroup, ShiftAssignment, Leave, Substitute
 from .utils import (
-    get_period_20_to_20,
+    get_period_21_to_20,
     generate_shift_dates,
     get_day_index,
     to_jalali_with_weekday,
@@ -45,7 +45,6 @@ def period_detail(request, pk):
     """نمایش لوحه‌ی شیفت یک دوره"""
     period = get_object_or_404(ShiftPeriod, pk=pk)
 
-    # لیست شیفت‌های روزانه + مرخصی‌ها + جایگزین‌ها
     assignments = (
         ShiftAssignment.objects
         .filter(period=period)
@@ -60,7 +59,6 @@ def period_detail(request, pk):
         .prefetch_related("substitutes__substitute_person")
     )
 
-    # ساخت دیکشنری برای دسترسی سریع
     leaves_by_date = {}
     for lv in leaves:
         leaves_by_date.setdefault(lv.date, []).append(lv)
@@ -93,12 +91,10 @@ def period_create(request):
         form = ShiftPeriodForm(request.POST)
         group_data = {}
 
-        # ۹ نفر برای ۳ گروه
         for g in [1, 2, 3]:
             group_data[g] = [request.POST.get(f"group_{g}_member_{i}") for i in range(3)]
 
         if form.is_valid():
-            # اعتبارسنجی گروه‌ها: حداقل ۱ نفر در هر گروه، بدون تکرار
             all_ids = []
             errors = []
             for g, ids in group_data.items():
@@ -122,13 +118,11 @@ def period_create(request):
                     period.created_by = request.user
                     period.save()
 
-                    # ساخت گروه‌ها (فقط نفرات انتخاب‌شده)
                     for g in [1, 2, 3]:
                         valid_ids = [i for i in group_data[g] if i]
                         group = ShiftGroup.objects.create(period=period, group_number=g)
                         group.members.set(valid_ids)
 
-                    # تولید شیفت‌ها
                     _generate_shift_assignments(period)
 
                     period.is_generated = True
@@ -140,14 +134,12 @@ def period_create(request):
                     messages.success(request, f"دوره {period} با موفقیت ایجاد شد.")
                     return redirect("shifts:period_detail", pk=period.pk)
     else:
-        # پیشنهاد دوره‌ی جاری
-        start, end, start_j, end_j = get_period_20_to_20()
+        start, end, start_j, end_j = get_period_21_to_20()
         form = ShiftPeriodForm(initial={
             "start_date_jalali": start_j,
             "end_date_jalali": end_j,
         })
 
-    # لیست پرسنل برای dropdownها
     personnel = User.objects.filter(
         is_active=True,
         role__in=["guard", "supervisor"],
@@ -170,7 +162,7 @@ def _generate_shift_assignments(period):
     assignments = []
     for i, d in enumerate(dates):
         day_num = i + 1
-        day_index = get_day_index(day_num)  # 1, 2, 3
+        day_index = get_day_index(day_num)
         group = groups[day_index - 1]
 
         jalali_with_wd = to_jalali_with_weekday(d)
@@ -200,7 +192,6 @@ def period_regenerate(request, pk):
 
     if request.method == "POST":
         with transaction.atomic():
-            # پاک کردن شیفت‌های قبلی
             ShiftAssignment.objects.filter(period=period).delete()
             _generate_shift_assignments(period)
             period.is_generated = True
@@ -217,18 +208,34 @@ def period_regenerate(request, pk):
 
 @role_required("manager", "supervisor")
 def period_toggle_lock(request, pk):
-    """قفل/باز کردن دوره"""
+    """قفل/باز کردن دوره — باز کردن نیاز به پسورد مدیر دارد"""
     period = get_object_or_404(ShiftPeriod, pk=pk)
 
     if request.method == "POST":
-        period.is_finalized = not period.is_finalized
-        period.save(update_fields=["is_finalized"])
+        # اگه دوره قفل هست، پسورد چک کن
+        if period.is_finalized:
+            if not request.user.is_manager:
+                messages.error(request, "فقط مدیر حراست می‌تواند قفل دوره را باز کند.")
+                return redirect("shifts:period_detail", pk=period.pk)
 
-        action = "قفل" if period.is_finalized else "باز"
-        ActivityLogMiddleware.log(
-            request, "update", f"{action} کردن دوره شیفت: {period}"
-        )
-        messages.success(request, f"دوره با موفقیت {action} شد.")
+            password = request.POST.get("password", "")
+            if not request.user.check_password(password):
+                messages.error(request, "پسورد اشتباه است.")
+                return redirect("shifts:period_detail", pk=period.pk)
+
+            period.is_finalized = False
+            messages.success(request, "قفل دوره باز شد.")
+            ActivityLogMiddleware.log(
+                request, "update", f"باز کردن قفل دوره شیفت: {period}"
+            )
+        else:
+            period.is_finalized = True
+            messages.success(request, "دوره قفل شد.")
+            ActivityLogMiddleware.log(
+                request, "update", f"قفل کردن دوره شیفت: {period}"
+            )
+
+        period.save(update_fields=["is_finalized"])
         return redirect("shifts:period_detail", pk=period.pk)
 
     return render(request, "shifts/period_lock_confirm.html", {"period": period})
@@ -282,7 +289,6 @@ def leave_substitute(request, pk):
         return redirect("shifts:period_detail", pk=period.pk)
 
     if request.method == "POST":
-        # اگه کاربر «بدون جایگزین» رو زد
         if "skip" in request.POST:
             messages.info(request, "بدون جایگزین ذخیره شد. شیفت خالی می‌مونه.")
             return redirect("shifts:period_detail", pk=period.pk)
@@ -291,7 +297,6 @@ def leave_substitute(request, pk):
         if form.is_valid():
             person = form.cleaned_data.get("substitute_person")
 
-            # اگه هیچ‌کس انتخاب نشد، فقط برگرد
             if not person:
                 messages.info(request, "بدون جایگزین ذخیره شد. شیفت خالی می‌مونه.")
                 return redirect("shifts:period_detail", pk=period.pk)
@@ -347,6 +352,14 @@ def leave_delete(request, pk):
         "leave": leave,
         "period": period,
     })
+
+
+# ============================================================
+# خروجی Excel
+# ============================================================
+
+from .exports import export_shift_period_excel
+
 
 @login_required
 def period_export_excel(request, pk):

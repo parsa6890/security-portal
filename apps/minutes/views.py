@@ -14,6 +14,7 @@ from apps.core.middleware import ActivityLogMiddleware
 
 from .forms import MeetingMinutesForm
 from .models import MeetingMinutes
+from apps.shifts.utils import jalali_to_gregorian
 
 
 # ============================================================
@@ -30,13 +31,19 @@ def minutes_list(request):
     if search:
         minutes = minutes.filter(title__icontains=search)
 
-    # فیلتر بازه تاریخ (میلادی از فرم، نمایش شمسی)
+    # فیلتر بازه تاریخ (ورودی شمسی، تبدیل به میلادی برای دیتابیس)
     date_from = request.GET.get("date_from", "").strip()
     date_to = request.GET.get("date_to", "").strip()
+    
     if date_from:
-        minutes = minutes.filter(meeting_date__gte=date_from)
+        g_from = jalali_to_gregorian(date_from)
+        if g_from:
+            minutes = minutes.filter(meeting_date__gte=g_from)
+            
     if date_to:
-        minutes = minutes.filter(meeting_date__lte=date_to)
+        g_to = jalali_to_gregorian(date_to)
+        if g_to:
+            minutes = minutes.filter(meeting_date__lte=g_to)
 
     ActivityLogMiddleware.log(request, "view", "مشاهده آرشیو صورت‌جلسه‌ها")
 

@@ -18,8 +18,10 @@ class ShiftPeriodForm(forms.ModelForm):
         max_length=10,
         widget=forms.TextInput(attrs={
             "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition text-center",
-            "placeholder": "1405/08/20",
+            "placeholder": "1405/08/21",
             "dir": "ltr",
+            "autocomplete": "off",
+            "data-jdp": "",
         }),
     )
     end_date_jalali = forms.CharField(
@@ -29,6 +31,8 @@ class ShiftPeriodForm(forms.ModelForm):
             "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition text-center",
             "placeholder": "1405/09/20",
             "dir": "ltr",
+            "autocomplete": "off",
+            "data-jdp": "",
         }),
     )
 
@@ -71,6 +75,8 @@ class LeaveForm(forms.ModelForm):
             "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
             "placeholder": "1405/08/20",
             "dir": "ltr",
+            "autocomplete": "off",
+            "data-jdp": "",
         }),
     )
 
@@ -94,6 +100,7 @@ class LeaveForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.period = kwargs.pop("period", None)
         super().__init__(*args, **kwargs)
+        
         # فقط پرسنل فعال
         self.fields["personnel"].queryset = User.objects.filter(
             is_active=True,
@@ -118,7 +125,6 @@ class LeaveForm(forms.ModelForm):
             g = jalali_to_gregorian(date_j)
             if g and self.period:
                 # چک تکراری بودن
-                from .models import Leave
                 exists = Leave.objects.filter(
                     period=self.period,
                     personnel=personnel,

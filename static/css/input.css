@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Vazirmatn', system-ui, sans-serif;
+
+  --color-brand-50: #fdf8e7;
+  --color-brand-100: #faedc2;
+  --color-brand-200: #f6dd88;
+  --color-brand-300: #efc94e;
+  --color-brand-400: #e5b427;
+  --color-brand-500: #c9971b;
+  --color-brand-600: #a57617;
+  --color-brand-700: #7f5917;
+  --color-brand-800: #5c4018;
+  --color-brand-900: #3b2a15;
+
+  --color-darkbg: #0a0f1c;
+  --color-darkcard: #111a2e;
+  --color-darkborder: #1f2a44;
+}

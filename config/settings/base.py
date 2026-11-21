@@ -35,6 +35,7 @@ DJANGO_APPS = [
 
 THIRD_PARTY_APPS = [
     "django_jalali",
+    "jalali_suite",   # ← اضافه
     "axes",
     "widget_tweaks",
 ]
@@ -86,11 +87,19 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # === دیتابیس ===
-# فعلاً SQLite برای توسعه. در prod.py به PostgreSQL تغییر می‌کنیم.
+# === دیتابیس: MySQL ===
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": env("DB_NAME", default="security_portal"),
+        "USER": env("DB_USER", default="root"),
+        "PASSWORD": env("DB_PASSWORD", default=""),
+        "HOST": env("DB_HOST", default="localhost"),
+        "PORT": env("DB_PORT", default="3306"),
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
 
@@ -132,6 +141,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # === پیش‌فرض ===
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# === Jalali Suite ===
+JALALI_SUITE_AUTO_LOCALIZE = True
 
 # === django-axes (قفل حساب) ===
 AXES_FAILURE_LIMIT = 5            # بعد از ۵ تلاش ناموفق

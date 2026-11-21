@@ -6,38 +6,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}سامانه حراست{% endblock %}</title>
 
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <!-- فونت وزیرمتن (لوکال) -->
+    <style>
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('{% static "fonts/Vazirmatn-Regular.woff2" %}') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('{% static "fonts/Vazirmatn-Bold.woff2" %}') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('{% static "fonts/Vazirmatn-Medium.woff2" %}') format('woff2');
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+    </style>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50:  '#fdf8e7',
-                            100: '#faedc2',
-                            200: '#f6dd88',
-                            300: '#efc94e',
-                            400: '#e5b427',
-                            500: '#c9971b',
-                            600: '#a57617',
-                            700: '#7f5917',
-                            800: '#5c4018',
-                            900: '#3b2a15',
-                        },
-                        darkbg: '#0a0f1c',
-                        darkcard: '#111a2e',
-                        darkborder: '#1f2a44',
-                    },
-                },
-            },
-        };
-    </script>
+    <!-- Tailwind CSS (لوکال، build شده) -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <!-- تقویم شمسی (لوکال) -->
+    <link rel="stylesheet" href="{% static 'vendor/jalalidatepicker.min.css' %}">
+    <script src="{% static 'vendor/jalalidatepicker.min.js' %}"></script>
 
     <style>
         body { font-family: 'Vazirmatn', system-ui, sans-serif; }
@@ -47,15 +45,42 @@
         ::-webkit-scrollbar-thumb:hover { background: #c9971b; }
         .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        /* استایل قطعی برای زنگوله - دقیقاً وسط بالا */
+        .notification-bell {
+            position: fixed !important;
+            top: 1rem !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 9999 !important;
+        }
+        /* استایل تیره برای تقویم شمسی */
+        .jdp-container, .jdp-day, .jdp-header, .jdp-months {
+            background-color: #111a2e !important;
+            color: #e5e7eb !important;
+            border-color: #1f2a44 !important;
+            font-family: 'Vazirmatn', sans-serif !important;
+        }
+        .jdp-day:hover {
+            background-color: #1f2a44 !important;
+        }
+        .jdp-day.jdp-selected {
+            background-color: #c9971b !important;
+            color: #fff !important;
+        }
+        .jdp-header, .jdp-footer {
+            border-bottom: 1px solid #1f2a44 !important;
+            border-top: 1px solid #1f2a44 !important;
+        }
     </style>
 
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen">
 
-    {# === زنگوله نوتیفیکیشن (فقط برای کاربران لاگین‌کرده) === #}
+    {# === زنگوله نوتیفیکیشن === #}
     {% if user.is_authenticated %}
-    <div class="fixed top-4 left-4 z-50">
+    <div class="notification-bell">
         <div class="relative group">
             <a href="{% url 'personnel_requests:notification_list' %}"
                class="flex items-center justify-center w-11 h-11 rounded-full bg-darkcard border border-darkborder hover:border-brand-500 transition shadow-lg">
