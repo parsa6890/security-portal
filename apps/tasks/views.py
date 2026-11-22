@@ -212,3 +212,102 @@ def task_export_excel(request):
     ActivityLogMiddleware.log(request, "view", "خروجی Excel وظایف")
 
     return export_tasks_excel(tasks)
+
+# ============================================================
+# امتیازدهی (فقط مدیر و سرپرست)
+# ============================================================
+
+from django.utils import timezone
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
+from .forms import TaskRatingForm
+
+@role_required("manager", "supervisor")
+def task_rate(request, pk):
+    """ثبت امتیاز ۱ تا ۵ برای وظیفه توسط مدیر/سرپرست"""
+    task = get_object_or_404(Task, pk=pk)
+    
+    # فقط وظایف انجام‌شده قابل امتیازدهی هستن
+    if task.status != Task.Status.DONE:
+        messages.error(request, "فقط وظایف انجام‌شده قابل امتیازدهی هستند.")
+        return redirect("tasks:task_detail", pk=task.pk)
+
+    if request.method == "POST":
+        form = TaskRatingForm(request.POST)
+        if form.is_valid():
+            rating = int(form.cleaned_data["rating"])
+            task.rating = rating
+            task.rated_by = request.user
+            task.rated_at = timezone.now()
+            task.save(update_fields=["rating", "rated_by", "rated_at", "updated_at"])
+            
+            ActivityLogMiddleware.log(
+                request, "update", f"امتیاز {rating} ستاره به وظیفه: {task.title}"
+            )
+            messages.success(request, f"امتیاز {rating} ستاره با موفقیت ثبت شد.")
+            return redirect("tasks:task_detail", pk=task.pk)
+    else:
+        form = TaskRatingForm(initial={"rating": task.rating or 5})
+
+    return render(request, "tasks/task_rate.html", {
+        "form": form,
+        "task": task,
+    })
+
+# ============================================================
+# گزارش عملکرد پرسنل (فقط مدیر و سرپرست)
+# ============================================================
+
+from django.db.models import Avg, Count, Q
+from django.utils import timezone
+from datetime import timedelta
+from apps.accounts.models import User
+
+@role_required("manager", "supervisor")
+def performance_report(request):
+    """گزارش عملکرد پرسنل بر اساس امتیاز وظایف در یک بازه زمانی"""
+    
+    # پیش‌فرض: ۳۰ روز گذشته
+    days = int(request.GET.get("days", 30))
+    start_date = timezone.now() - timedelta(days=days)
+
+    # گرفتن همه‌ی پرسنل (guard) و سرپرست‌ها
+    users = User.objects.filter(role__in=["guard", "supervisor"], is_active=True)
+
+    report_data = []
+    for user in users:
+        # وظایف این کاربر در بازه زمانی
+        tasks_in_period = Task.objects.filter(
+            assigned_to=user,
+            status=Task.Status.DONE,
+            updated_at__gte=start_date,
+        )
+        
+        # میانگین امتیاز
+        avg_rating = tasks_in_period.aggregate(avg=Avg("rating"))["avg"]
+        
+        # تعداد کل وظایف انجام‌شده
+        total_done = tasks_in_period.count()
+        
+        # تعداد وظایف امتیازگرفته
+        rated_count = tasks_in_period.filter(rating__isnull=False).count()
+        
+        # تعداد وظایف با امتیاز کم (کمتر از ۳)
+        low_rated = tasks_in_period.filter(rating__lt=3).count()
+
+        report_data.append({
+            "user": user,
+            "avg_rating": round(avg_rating, 2) if avg_rating else None,
+            "total_done": total_done,
+            "rated_count": rated_count,
+            "low_rated": low_rated,
+        })
+
+    # مرتب‌سازی بر اساس میانگین امتیاز (نزولی)
+    report_data.sort(key=lambda x: (x["avg_rating"] is None, -(x["avg_rating"] or 0)))
+
+    return render(request, "tasks/performance_report.html", {
+        "report_data": report_data,
+        "days": days,
+        "start_date": start_date,
+    })

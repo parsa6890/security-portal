@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}امتیازدهی — {{ task.title }}{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-8 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-darkbg via-[#0f1830] to-darkbg"></div>
+    <div class="relative z-10 w-full max-w-lg">
+        <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+            <h1 class="text-xl font-bold text-white mb-2">امتیازدهی به وظیفه</h1>
+            <p class="text-sm text-gray-400 mb-6">وظیفه: <span class="text-white">{{ task.title }}</span> — اختصاص‌یافته به: {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</p>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-4">{{ form.rating.label }}</label>
+                    <div class="flex items-center justify-center gap-3">
+                        {% for choice in form.rating %}
+                        <label class="cursor-pointer flex flex-col items-center gap-1">
+                            {{ choice.tag }}
+                            <span class="text-yellow-400 text-2xl">★</span>
+                            <span class="text-xs text-gray-400">{{ choice.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if form.rating.errors %}<p class="text-xs text-red-400 mt-2 text-center">{{ form.rating.errors|first }}</p>{% endif %}
+                </div>
+
+                <div class="flex items-center gap-3 pt-4">
+                    <button type="submit" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">
+                        ثبت امتیاز
+                    </button>
+                    <a href="{% url 'tasks:task_detail' task.pk %}" class="text-gray-400 hover:text-white px-4 py-2.5 transition">انصراف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

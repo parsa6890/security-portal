@@ -23,7 +23,7 @@
             </a>
             {% if request.user.is_admin_role %}
             <a href="{% url 'tasks:task_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
-                <span class="text-sm font-medium">وظایف</span>
+                <span class="text-sm font-medium">مدیریت وظایف</span>
             </a>
             {% endif %}
             <a href="{% url 'tasks:my_tasks' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
@@ -48,7 +48,7 @@
     </aside>
 
     <main class="flex-1 overflow-y-auto">
-        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3 pl-20">
             <div>
                 <h1 class="text-xl font-bold text-white">{{ task.title }}</h1>
                 <p class="text-sm text-gray-400 mt-1">اختصاص‌یافته به: {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</p>
@@ -119,6 +119,29 @@
                 <p class="text-gray-500 text-sm">هنوز گزارشی ثبت نشده است.</p>
                 {% endif %}
             </div>
+
+            <!-- امتیازدهی -->
+            {% if request.user.is_admin_role and task.status == "done" %}
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-gray-400">امتیاز به کیفیت انجام</h3>
+                    <a href="{% url 'tasks:task_rate' task.pk %}" class="text-xs bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-lg transition">{% if task.rating %}تغییر امتیاز{% else %}ثبت امتیاز{% endif %}</a>
+                </div>
+                {% if task.rating %}
+                <div class="flex items-center gap-3">
+                    <div class="flex text-yellow-400 text-2xl">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= task.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-sm text-gray-300">{{ task.rating }} از ۵ ستاره</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">امتیازدهی توسط: {{ task.rated_by.get_full_name|default:task.rated_by.username }} — {{ task.rated_at|date:"Y-m-d H:i" }}</p>
+                {% else %}
+                <p class="text-gray-500 text-sm">هنوز امتیازی ثبت نشده است.</p>
+                {% endif %}
+            </div>
+            {% endif %}
 
             <div class="pt-2">
                 {% if request.user.is_admin_role %}

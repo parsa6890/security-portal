@@ -33,9 +33,6 @@
 
     <!-- Tailwind CSS (لوکال، build شده) -->
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <!-- تقویم شمسی (لوکال) -->
-    <link rel="stylesheet" href="{% static 'vendor/jalalidatepicker.min.css' %}">
-    <script src="{% static 'vendor/jalalidatepicker.min.js' %}"></script>
 
     <style>
         body { font-family: 'Vazirmatn', system-ui, sans-serif; }
@@ -53,24 +50,6 @@
             left: 50% !important;
             transform: translateX(-50%) !important;
             z-index: 9999 !important;
-        }
-        /* استایل تیره برای تقویم شمسی */
-        .jdp-container, .jdp-day, .jdp-header, .jdp-months {
-            background-color: #111a2e !important;
-            color: #e5e7eb !important;
-            border-color: #1f2a44 !important;
-            font-family: 'Vazirmatn', sans-serif !important;
-        }
-        .jdp-day:hover {
-            background-color: #1f2a44 !important;
-        }
-        .jdp-day.jdp-selected {
-            background-color: #c9971b !important;
-            color: #fff !important;
-        }
-        .jdp-header, .jdp-footer {
-            border-bottom: 1px solid #1f2a44 !important;
-            border-top: 1px solid #1f2a44 !important;
         }
     </style>
 
@@ -98,6 +77,21 @@
     {% endif %}
 
     {% block body %}{% endblock %}
+
+    <!-- تقویم شمسی (لوکال) -->
+    <link rel="stylesheet" href="{% static 'vendor/jalalidatepicker.min.css' %}">
+    <script src="{% static 'vendor/jalalidatepicker.min.js' %}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            jalaliDatepicker.startWatch({
+                time: true,          // فعال‌سازی انتخاب ساعت
+                hasSecond: false,    // ثانیه لازم نیست
+                format: "YYYY/MM/DD HH:mm" // فرمت برای نمایش
+            });
+        });
+    </script>
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}گزارش عملکرد پرسنل — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">داشبورد</span>
+            </a>
+            <a href="{% url 'tasks:task_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-darkbg hover:text-white transition">
+                <span class="text-sm font-medium">وظایف</span>
+            </a>
+            <a href="{% url 'tasks:performance_report' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">گزارش عملکرد</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3 pl-20">
+            <div>
+                <h1 class="text-xl font-bold text-white">گزارش عملکرد پرسنل</h1>
+                <p class="text-sm text-gray-400 mt-1">میانگین امتیاز و عملکرد در {{ days }} روز گذشته</p>
+            </div>
+            <form method="get" class="flex items-center gap-2">
+                <label class="text-sm text-gray-400">بازه:</label>
+                <select name="days" onchange="this.form.submit()" class="bg-darkbg border border-darkborder rounded-lg px-3 py-2 text-white text-sm focus:border-brand-500 outline-none">
+                    <option value="7" {% if days == 7 %}selected{% endif %}>۷ روز اخیر</option>
+                    <option value="30" {% if days == 30 %}selected{% endif %}>۳۰ روز اخیر (۱ ماه)</option>
+                    <option value="90" {% if days == 90 %}selected{% endif %}>۹۰ روز اخیر (۳ ماه)</option>
+                    <option value="180" {% if days == 180 %}selected{% endif %}>۶ ماه اخیر</option>
+                    <option value="365" {% if days == 365 %}selected{% endif %}>یک سال اخیر</option>
+                </select>
+            </form>
+        </header>
+
+        <div class="p-8">
+            {% if report_data %}
+            <div class="bg-darkcard border border-darkborder rounded-xl overflow-hidden">
+                <table class="w-full text-right text-sm">
+                    <thead class="bg-darkbg border-b border-darkborder">
+                        <tr class="text-gray-400">
+                            <th class="px-4 py-3">#</th>
+                            <th class="px-4 py-3">نام پرسنل</th>
+                            <th class="px-4 py-3">نقش</th>
+                            <th class="px-4 py-3">وظایف انجام‌شده</th>
+                            <th class="px-4 py-3">امتیازگرفته</th>
+                            <th class="px-4 py-3">میانگین امتیاز</th>
+                            <th class="px-4 py-3">امتیاز پایین (زیر ۳)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report_data %}
+                        <tr class="border-b border-darkborder hover:bg-darkbg/50 transition">
+                            <td class="px-4 py-3 text-gray-500">{{ forloop.counter }}</td>
+                            <td class="px-4 py-3 text-white font-medium">{{ row.user.get_full_name|default:row.user.username }}</td>
+                            <td class="px-4 py-3 text-gray-400">{{ row.user.get_role_display }}</td>
+                            <td class="px-4 py-3 text-gray-300">{{ row.total_done }}</td>
+                            <td class="px-4 py-3 text-gray-300">{{ row.rated_count }}</td>
+                            <td class="px-4 py-3">
+                                {% if row.avg_rating %}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-yellow-400">★</span>
+                                    <span class="text-white font-bold">{{ row.avg_rating }}</span>
+                                    <span class="text-gray-500 text-xs">از ۵</span>
+                                </div>
+                                {% else %}
+                                <span class="text-gray-600">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3">
+                                {% if row.low_rated > 0 %}
+                                <span class="px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs">{{ row.low_rated }} مورد</span>
+                                {% else %}
+                                <span class="text-gray-600">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="bg-darkcard border border-darkborder rounded-xl p-12 text-center">
+                <p class="text-gray-400">داده‌ای برای این بازه زمانی وجود ندارد.</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}
