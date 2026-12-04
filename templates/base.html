@@ -8,6 +8,26 @@
 
     <!-- فونت وزیرمتن (لوکال) -->
     <style>
+
+        /* استایل فیلدهای زمان و تاریخ برای نمایش آیکون سفید */
+        input[type="time"]::-webkit-calendar-picker-indicator,
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        input[type="time"]::-webkit-calendar-picker-indicator:hover,
+        input[type="date"]::-webkit-calendar-picker-indicator:hover,
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        
+        /* برای فایرفاکس */
+        input[type="time"], input[type="date"] {
+            color-scheme: dark;
+        }
+
         @font-face {
             font-family: 'Vazirmatn';
             src: url('{% static "fonts/Vazirmatn-Regular.woff2" %}') format('woff2');
@@ -85,9 +105,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             jalaliDatepicker.startWatch({
-                time: true,          // فعال‌سازی انتخاب ساعت
-                hasSecond: false,    // ثانیه لازم نیست
-                format: "YYYY/MM/DD HH:mm" // فرمت برای نمایش
+                time: false,           // فقط تاریخ (بدون ساعت)
+                format: "YYYY/MM/DD"
             });
         });
     </script>

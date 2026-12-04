@@ -1,0 +1,185 @@
+"""
+فرم‌های گزارش‌ها.
+"""
+
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from apps.accounts.models import User
+from apps.shifts.utils import jalali_to_gregorian
+from .models import VisitorLog
+
+
+class VisitorLogForm(forms.ModelForm):
+    """فرم ایجاد/ویرایش تردد مراجعین"""
+
+    # فیلدهای تاریخ شمسی (از data-jdp استفاده می‌کنن)
+    report_date_jalali = forms.CharField(
+        label=_("تاریخ گزارش"),
+        max_length=10,
+        widget=forms.TextInput(attrs={
+            "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+            "placeholder": "1405/09/10",
+            "autocomplete": "off",
+            "data-jdp": "",
+        }),
+    )
+    permit_issue_date_jalali = forms.CharField(
+        label=_("تاریخ صدور مجوز"),
+        max_length=10,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+            "placeholder": "1405/09/01",
+            "autocomplete": "off",
+            "data-jdp": "",
+        }),
+    )
+    permit_expiry_date_jalali = forms.CharField(
+        label=_("تاریخ پایان مجوز"),
+        max_length=10,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+            "placeholder": "1405/10/01",
+            "autocomplete": "off",
+            "data-jdp": "",
+        }),
+    )
+
+    class Meta:
+        model = VisitorLog
+        fields = [
+            "full_name", "national_id", "company", "position",
+            "entry_time", "exit_time",
+            "visited_person", "coordinator",
+            "permit_number", "authorized_media",
+            "responding_colleague", "description",
+        ]
+        widgets = {
+            "full_name": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "نام و نام خانوادگی",
+            }),
+            "national_id": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "کد ملی (اختیاری)",
+                "maxlength": "10",
+            }),
+            "company": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "شرکت یا سازمان (اختیاری)",
+            }),
+            "position": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "پست سازمانی (اختیاری)",
+            }),
+            "entry_time": forms.TimeInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+                "type": "time",
+            }),
+            "exit_time": forms.TimeInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+                "type": "time",
+            }),
+            "visited_person": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "شخص ملاقات‌شونده",
+            }),
+            "coordinator": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "نام شخص هماهنگ‌کننده (اختیاری)",
+            }),
+            "permit_number": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "شماره مجوز (اختیاری)",
+            }),
+            "authorized_media": forms.Textarea(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "rows": 2,
+                "placeholder": "فلش - شماره سریال 1234، لپ‌تاپ - شماره سریال 5678 (اختیاری)",
+            }),
+            "responding_colleague": forms.Select(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "rows": 3,
+                "placeholder": "توضیحات (اختیاری)",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # همکار پاسخگو: فقط پرسنل حراست
+        self.fields["responding_colleague"].queryset = User.objects.filter(
+            is_active=True,
+            role__in=["guard", "supervisor", "manager"],
+        ).order_by("first_name", "last_name")
+        self.fields["responding_colleague"].required = False
+
+        # مقدار اولیه برای تاریخ‌ها (اگه ویرایش باشه)
+        if self.instance and self.instance.pk:
+            if self.instance.report_date_jalali:
+                self.fields["report_date_jalali"].initial = self.instance.report_date_jalali
+            if self.instance.permit_issue_date_jalali:
+                self.fields["permit_issue_date_jalali"].initial = self.instance.permit_issue_date_jalali
+            if self.instance.permit_expiry_date_jalali:
+                self.fields["permit_expiry_date_jalali"].initial = self.instance.permit_expiry_date_jalali
+
+    def clean_report_date_jalali(self):
+        val = self.cleaned_data.get("report_date_jalali")
+        g = jalali_to_gregorian(val)
+        if not g:
+            raise forms.ValidationError(_("تاریخ گزارش نامعتبر است. فرمت: YYYY/MM/DD"))
+        return val
+
+    def clean_permit_issue_date_jalali(self):
+        val = self.cleaned_data.get("permit_issue_date_jalali")
+        if not val:
+            return ""
+        g = jalali_to_gregorian(val)
+        if not g:
+            raise forms.ValidationError(_("تاریخ صدور مجوز نامعتبر است."))
+        return val
+
+    def clean_permit_expiry_date_jalali(self):
+        val = self.cleaned_data.get("permit_expiry_date_jalali")
+        if not val:
+            return ""
+        g = jalali_to_gregorian(val)
+        if not g:
+            raise forms.ValidationError(_("تاریخ پایان مجوز نامعتبر است."))
+        return val
+
+    def clean(self):
+        cleaned = super().clean()
+        # بررسی: اگه تاریخ پایان مجوز قبل از تاریخ صدور بود، خطا
+        issue = cleaned.get("permit_issue_date_jalali")
+        expiry = cleaned.get("permit_expiry_date_jalali")
+        if issue and expiry:
+            g_issue = jalali_to_gregorian(issue)
+            g_expiry = jalali_to_gregorian(expiry)
+            if g_issue and g_expiry and g_expiry < g_issue:
+                self.add_error("permit_expiry_date_jalali", _("تاریخ پایان نمی‌تواند قبل از تاریخ صدور باشد."))
+        return cleaned
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        # تبدیل تاریخ‌های شمسی به میلادی
+        instance.report_date = jalali_to_gregorian(self.cleaned_data["report_date_jalali"])
+        instance.report_date_jalali = self.cleaned_data["report_date_jalali"]
+
+        issue_j = self.cleaned_data.get("permit_issue_date_jalali")
+        if issue_j:
+            instance.permit_issue_date = jalali_to_gregorian(issue_j)
+            instance.permit_issue_date_jalali = issue_j
+
+        expiry_j = self.cleaned_data.get("permit_expiry_date_jalali")
+        if expiry_j:
+            instance.permit_expiry_date = jalali_to_gregorian(expiry_j)
+            instance.permit_expiry_date_jalali = expiry_j
+
+        if commit:
+            instance.save()
+        return instance

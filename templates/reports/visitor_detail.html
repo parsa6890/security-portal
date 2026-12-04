@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}جزئیات تردد — {{ log.full_name }}{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'reports:visitor_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">تردد مراجعین</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3 pl-20">
+            <div>
+                <h1 class="text-xl font-bold text-white">جزئیات تردد مراجع</h1>
+                <p class="text-sm text-gray-400 mt-1">{{ log.full_name }} — {{ log.report_date_jalali }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'reports:visitor_update' log.pk %}" class="text-sm text-blue-400 hover:text-blue-300 border border-blue-500/30 px-4 py-2 rounded-lg transition">ویرایش</a>
+                {% if request.user.is_admin_role %}
+                <a href="{% url 'reports:visitor_delete' log.pk %}" class="text-sm text-red-400 hover:text-red-300 border border-red-500/30 px-4 py-2 rounded-lg transition">حذف</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="p-8 max-w-4xl space-y-6">
+            <!-- اطلاعات اصلی -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">نام و نام خانوادگی</p>
+                        <p class="text-gray-300 font-medium">{{ log.full_name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">کد ملی</p>
+                        <p class="text-gray-300">{{ log.national_id|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">شرکت / سازمان</p>
+                        <p class="text-gray-300">{{ log.company|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">پست سازمانی</p>
+                        <p class="text-gray-300">{{ log.position|default:"—" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زمان و ملاقات -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">ساعت ورود</p>
+                        <p class="text-gray-300">{{ log.entry_time|time:"H:i"|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">ساعت خروج</p>
+                        <p class="text-gray-300">{{ log.exit_time|time:"H:i"|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">شخص ملاقات‌شونده</p>
+                        <p class="text-gray-300">{{ log.visited_person }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">نام شخص هماهنگ‌کننده</p>
+                        <p class="text-gray-300">{{ log.coordinator|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">همکار پاسخگو</p>
+                        <p class="text-gray-300">{{ log.responding_colleague.get_full_name|default:"—" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- اطلاعات مجوز -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6 space-y-4">
+                <h3 class="text-sm font-bold text-brand-400">اطلاعات مجوز</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">شماره مجوز</p>
+                        <p class="text-gray-300">{{ log.permit_number|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">تاریخ صدور</p>
+                        <p class="text-gray-300">{{ log.permit_issue_date_jalali|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">تاریخ پایان</p>
+                        <p class="text-gray-300">{{ log.permit_expiry_date_jalali|default:"—" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تجهیزات و توضیحات -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6 space-y-4">
+                <div>
+                    <p class="text-xs text-gray-500 mb-1">رسانه دارای مجوز</p>
+                    <p class="text-gray-300 whitespace-pre-line">{{ log.authorized_media|default:"—" }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 mb-1">توضیحات</p>
+                    <p class="text-gray-300 whitespace-pre-line">{{ log.description|default:"—" }}</p>
+                </div>
+            </div>
+
+            <!-- اطلاعات ثبت -->
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <div class="flex items-center justify-between text-xs text-gray-500">
+                    <span>ثبت‌کننده: {{ log.created_by.get_full_name|default:log.created_by.username }}</span>
+                    <span>زمان ثبت: {{ log.created_at|date:"Y-m-d H:i" }}</span>
+                    {% if log.updated_by %}
+                    <span>آخرین ویرایش: {{ log.updated_by.get_full_name|default:log.updated_by.username }} — {{ log.updated_at|date:"Y-m-d H:i" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <a href="{% url 'reports:visitor_list' %}" class="text-gray-400 hover:text-white text-sm">← بازگشت به لیست</a>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

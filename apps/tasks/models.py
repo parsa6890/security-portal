@@ -66,8 +66,8 @@ class Task(models.Model):
         _("امتیاز"),
         null=True,
         blank=True,
-        choices=[(i, f"{i} ستاره") for i in range(1, 6)],
-        help_text=_("امتیاز ۱ تا ۵ توسط سرپرست/مدیر پس از انجام وظیفه"),
+        choices=[(i, f"{i} ستاره") for i in range(1, 11)],
+        help_text=_("امتیاز ۱ تا 10 توسط سرپرست/مدیر پس از انجام وظیفه"),
     )
     rated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

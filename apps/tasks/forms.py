@@ -135,11 +135,11 @@ class TaskReportForm(forms.ModelForm):
 
 
 class TaskRatingForm(forms.Form):
-    """فرم امتیازدهی ۵ ستاره به وظیفه"""
+    """فرم امتیازدهی 10 ستاره به وظیفه"""
 
     rating = forms.ChoiceField(
         label=_("امتیاز"),
-        choices=[(i, f"{i} ستاره") for i in range(1, 6)],
+        choices=[(i, f"{i} ستاره") for i in range(1, 11)],
         widget=forms.RadioSelect(attrs={
             "class": "flex gap-2",
         }),
