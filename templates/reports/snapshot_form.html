@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'reports:snapshot_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">اسنپ</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4">
+            <h1 class="text-xl font-bold text-white">{{ title }}</h1>
+        </header>
+
+        <div class="p-8 max-w-3xl">
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div>
+                        <label for="{{ form.report_date_jalali.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.report_date_jalali.label }} <span class="text-red-400">*</span></label>
+                        {{ form.report_date_jalali }}
+                        {% if form.report_date_jalali.errors %}<p class="text-xs text-red-400 mt-1">{{ form.report_date_jalali.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.full_name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.full_name.label }} <span class="text-red-400">*</span></label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}<p class="text-xs text-red-400 mt-1">{{ form.full_name.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.requested_route.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.requested_route.label }} <span class="text-red-400">*</span></label>
+                        {{ form.requested_route }}
+                        {% if form.requested_route.errors %}<p class="text-xs text-red-400 mt-1">{{ form.requested_route.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="{{ form.amount.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.amount.label }} <span class="text-red-400">*</span></label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}<p class="text-xs text-red-400 mt-1">{{ form.amount.errors|first }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.request_time.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.request_time.label }} <span class="text-red-400">*</span></label>
+                            <div class="time-input-wrapper">
+                                {{ form.request_time }}
+                            </div>
+                            {% if form.request_time.errors %}<p class="text-xs text-red-400 mt-1">{{ form.request_time.errors|first }}</p>{% endif %}
+                        </div>
+
+                    <div>
+                        <label for="{{ form.round_trip.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.round_trip.label }} <span class="text-red-400">*</span></label>
+                        {{ form.round_trip }}
+                        {% if form.round_trip.errors %}<p class="text-xs text-red-400 mt-1">{{ form.round_trip.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.stop_on_route.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.stop_on_route.label }}</label>
+                        {{ form.stop_on_route }}
+                        {% if form.stop_on_route.errors %}<p class="text-xs text-red-400 mt-1">{{ form.stop_on_route.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<p class="text-xs text-red-400 mt-1">{{ form.description.errors|first }}</p>{% endif %}
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-4">
+                        <button type="submit" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">ذخیره</button>
+                        <a href="{% url 'reports:snapshot_list' %}" class="text-gray-400 hover:text-white px-4 py-2.5 transition">انصراف</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

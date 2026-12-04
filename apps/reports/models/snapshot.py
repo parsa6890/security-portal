@@ -18,7 +18,7 @@ class Snapshot(BaseReport):
 
     full_name = models.CharField(_("نام و نام خانوادگی"), max_length=200)
     requested_route = models.CharField(_("مسیر درخواستی"), max_length=300)
-    amount = models.DecimalField(_("مبلغ (ریال)"), max_digits=12, decimal_places=0)
+    amount = models.DecimalField(_("مبلغ (تومان)"), max_digits=12, decimal_places=0)
     request_time = models.TimeField(_("ساعت درخواست"))
     round_trip = models.CharField(
         _("رفت و برگشت"),

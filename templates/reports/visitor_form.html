@@ -76,12 +76,16 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label for="{{ form.entry_time.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.entry_time.label }} <span class="text-red-400">*</span></label>
-                            {{ form.entry_time }}
+                            <div class="time-input-wrapper">
+                                {{ form.entry_time }}
+                            </div>
                             {% if form.entry_time.errors %}<p class="text-xs text-red-400 mt-1">{{ form.entry_time.errors|first }}</p>{% endif %}
                         </div>
                         <div>
                             <label for="{{ form.exit_time.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.exit_time.label }}</label>
-                            {{ form.exit_time }}
+                            <div class="time-input-wrapper">
+                                {{ form.exit_time }}
+                            </div>
                             {% if form.exit_time.errors %}<p class="text-xs text-red-400 mt-1">{{ form.exit_time.errors|first }}</p>{% endif %}
                         </div>
                     </div>

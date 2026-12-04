@@ -15,4 +15,11 @@ urlpatterns = [
     path("visitors/<int:pk>/delete/", views.visitor_delete, name="visitor_delete"),
     path("visitors/export/", views.visitor_export_excel, name="visitor_export_excel"),
     path("visitors/<int:pk>/", views.visitor_detail, name="visitor_detail"),
+    # اسنپ
+    path("snapshots/", views.snapshot_list, name="snapshot_list"),
+    path("snapshots/create/", views.snapshot_create, name="snapshot_create"),
+    path("snapshots/<int:pk>/", views.snapshot_detail, name="snapshot_detail"),
+    path("snapshots/<int:pk>/edit/", views.snapshot_update, name="snapshot_update"),
+    path("snapshots/<int:pk>/delete/", views.snapshot_delete, name="snapshot_delete"),
+    path("snapshots/export/", views.snapshot_export_excel, name="snapshot_export_excel"),
 ]

@@ -75,3 +75,48 @@ def export_visitor_logs():
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+def export_snapshots():
+    """خروجی Excel از اسنپ‌ها"""
+    from .models import Snapshot
+
+    logs = Snapshot.objects.filter(is_deleted=False).select_related(
+        "created_by"
+    ).order_by("-report_date", "-request_time")
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "اسنپ"
+    ws.sheet_view.rightToLeft = True
+
+    headers = [
+        "تاریخ", "نام و نام خانوادگی", "مسیر درخواستی", "مبلغ (تومان)",
+        "ساعت درخواست", "رفت و برگشت", "توقف در مسیر", "توضیحات",
+    ]
+    _style_header(ws, headers)
+
+    for row, log in enumerate(logs, 2):
+        ws.cell(row=row, column=1, value=log.report_date_jalali)
+        ws.cell(row=row, column=2, value=log.full_name)
+        ws.cell(row=row, column=3, value=log.requested_route)
+        ws.cell(row=row, column=4, value=log.amount)
+        ws.cell(row=row, column=5, value=log.request_time.strftime("%H:%M") if log.request_time else "*")
+        ws.cell(row=row, column=6, value=log.get_round_trip_display() or "*")
+        ws.cell(row=row, column=7, value=log.stop_on_route or "*")
+        ws.cell(row=row, column=8, value=log.description or "*")
+
+    widths = [12, 25, 30, 15, 12, 15, 25, 30]
+    for col, w in enumerate(widths, 1):
+        ws.column_dimensions[chr(64 + col)].width = w
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    filename = f"snapshots_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response

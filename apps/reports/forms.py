@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
 from apps.shifts.utils import jalali_to_gregorian
-from .models import VisitorLog
+from .models import VisitorLog, Snapshot
 
 
 class VisitorLogForm(forms.ModelForm):
@@ -180,6 +180,77 @@ class VisitorLogForm(forms.ModelForm):
             instance.permit_expiry_date = jalali_to_gregorian(expiry_j)
             instance.permit_expiry_date_jalali = expiry_j
 
+        if commit:
+            instance.save()
+        return instance
+
+class SnapshotForm(forms.ModelForm):
+    """فرم ایجاد/ویرایش اسنپ"""
+
+    report_date_jalali = forms.CharField(
+        label=_("تاریخ"),
+        max_length=10,
+        widget=forms.TextInput(attrs={
+            "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+            "placeholder": "1405/09/10",
+            "autocomplete": "off",
+            "data-jdp": "",
+        }),
+    )
+
+    class Meta:
+        model = Snapshot
+        fields = [
+            "full_name", "requested_route", "amount",
+            "request_time", "round_trip", "stop_on_route", "description",
+        ]
+        widgets = {
+            "full_name": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "نام و نام خانوادگی",
+            }),
+            "requested_route": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "مسیر درخواستی",
+            }),
+            "amount": forms.NumberInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "مبلغ (تومان)",
+            }),
+            "request_time": forms.TimeInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition text-center",
+                "type": "time",
+            }),
+            "round_trip": forms.Select(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+            }),
+            "stop_on_route": forms.TextInput(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "placeholder": "توقف در مسیر (اختیاری)",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "w-full bg-darkbg border border-darkborder rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none transition",
+                "rows": 3,
+                "placeholder": "توضیحات (اختیاری)",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.report_date_jalali:
+            self.fields["report_date_jalali"].initial = self.instance.report_date_jalali
+
+    def clean_report_date_jalali(self):
+        val = self.cleaned_data.get("report_date_jalali")
+        g = jalali_to_gregorian(val)
+        if not g:
+            raise forms.ValidationError(_("تاریخ نامعتبر است. فرمت: YYYY/MM/DD"))
+        return val
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.report_date = jalali_to_gregorian(self.cleaned_data["report_date_jalali"])
+        instance.report_date_jalali = self.cleaned_data["report_date_jalali"]
         if commit:
             instance.save()
         return instance
