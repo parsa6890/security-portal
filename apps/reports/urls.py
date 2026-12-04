@@ -22,4 +22,11 @@ urlpatterns = [
     path("snapshots/<int:pk>/edit/", views.snapshot_update, name="snapshot_update"),
     path("snapshots/<int:pk>/delete/", views.snapshot_delete, name="snapshot_delete"),
     path("snapshots/export/", views.snapshot_export_excel, name="snapshot_export_excel"),
+    # تردد پرسنل حراست
+    path("shift-handovers/", views.shift_handover_list, name="shift_handover_list"),
+    path("shift-handovers/create/", views.shift_handover_create, name="shift_handover_create"),
+    path("shift-handovers/<int:pk>/", views.shift_handover_detail, name="shift_handover_detail"),
+    path("shift-handovers/<int:pk>/edit/", views.shift_handover_update, name="shift_handover_update"),
+    path("shift-handovers/<int:pk>/delete/", views.shift_handover_delete, name="shift_handover_delete"),
+    path("shift-handovers/export/", views.shift_handover_export_excel, name="shift_handover_export_excel"),
 ]

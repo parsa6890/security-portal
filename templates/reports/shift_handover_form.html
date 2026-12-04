@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — سامانه حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'reports:shift_handover_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">تردد پرسنل حراست</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4">
+            <h1 class="text-xl font-bold text-white">{{ title }}</h1>
+        </header>
+
+        <div class="p-8 max-w-5xl">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <!-- تاریخ و شیفت -->
+                <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="{{ form.report_date_jalali.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.report_date_jalali.label }} <span class="text-red-400">*</span></label>
+                            {{ form.report_date_jalali }}
+                            {% if form.report_date_jalali.errors %}<p class="text-xs text-red-400 mt-1">{{ form.report_date_jalali.errors|first }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.shift_assignment.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.shift_assignment.label }} <span class="text-red-400">*</span></label>
+                            {{ form.shift_assignment }}
+                            {% if form.shift_assignment.errors %}<p class="text-xs text-red-400 mt-1">{{ form.shift_assignment.errors|first }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- خروجی شیفت قبل -->
+                <div class="bg-darkcard border border-yellow-700/30 rounded-xl p-6">
+                    <h3 class="text-sm font-bold text-yellow-400 mb-4">خروجی شیفت قبل (۳ نفر)</h3>
+                    {{ outgoing_fs.management_form }}
+                    
+                    {% if outgoing_fs.non_form_errors %}
+                    <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3 mb-4">{{ outgoing_fs.non_form_errors }}</div>
+                    {% endif %}
+
+                    <div class="space-y-3">
+                        {% for f in outgoing_fs %}
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 p-3 bg-darkbg/50 border border-darkborder rounded-lg">
+                            {{ f.id }}
+                            
+                            <div class="md:col-span-4">
+                                <label class="block text-xs text-gray-400 mb-1">نفر</label>
+                                {{ f.personnel }}
+                                {% if f.personnel.errors %}<p class="text-xs text-red-400 mt-1">{{ f.personnel.errors|first }}</p>{% endif %}
+                            </div>
+                            
+                            <div class="md:col-span-3">
+                                <label class="block text-xs text-gray-400 mb-1">ساعت خروج</label>
+                                <div class="time-input-wrapper">{{ f.exit_time }}</div>
+                                {% if f.exit_time.errors %}<p class="text-xs text-red-400 mt-1">{{ f.exit_time.errors|first }}</p>{% endif %}
+                            </div>
+                            
+                            <div class="md:col-span-1 flex items-end">
+                                <label class="flex items-center gap-1 text-xs text-gray-400">
+                                    {{ f.is_on_leave }} مرخصی
+                                </label>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-xs text-gray-400 mb-1">نوع مرخصی</label>
+                                {{ f.leave_type }}
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-xs text-gray-400 mb-1">توضیح</label>
+                                {{ f.note }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label for="{{ form.exit_note.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.exit_note.label }}</label>
+                        {{ form.exit_note }}
+                    </div>
+                </div>
+
+                <!-- ورودی شیفت جدید -->
+                <div class="bg-darkcard border border-green-700/30 rounded-xl p-6">
+                    <h3 class="text-sm font-bold text-green-400 mb-4">ورودی شیفت جدید (۳ نفر)</h3>
+                    {{ incoming_fs.management_form }}
+                    
+                    {% if incoming_fs.non_form_errors %}
+                    <div class="bg-red-900/30 border border-red-700 text-red-300 text-sm rounded-lg p-3 mb-4">{{ incoming_fs.non_form_errors }}</div>
+                    {% endif %}
+
+                    <div class="space-y-3">
+                        {% for f in incoming_fs %}
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 p-3 bg-darkbg/50 border border-darkborder rounded-lg">
+                            {{ f.id }}
+                            
+                            <div class="md:col-span-4">
+                                <label class="block text-xs text-gray-400 mb-1">نفر</label>
+                                {{ f.personnel }}
+                                {% if f.personnel.errors %}<p class="text-xs text-red-400 mt-1">{{ f.personnel.errors|first }}</p>{% endif %}
+                            </div>
+                            
+                            <div class="md:col-span-3">
+                                <label class="block text-xs text-gray-400 mb-1">ساعت ورود</label>
+                                <div class="time-input-wrapper">{{ f.entry_time }}</div>
+                                {% if f.entry_time.errors %}<p class="text-xs text-red-400 mt-1">{{ f.entry_time.errors|first }}</p>{% endif %}
+                            </div>
+                            
+                            <div class="md:col-span-1 flex items-end">
+                                <label class="flex items-center gap-1 text-xs text-gray-400">
+                                    {{ f.is_on_leave }} مرخصی
+                                </label>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-xs text-gray-400 mb-1">نوع مرخصی</label>
+                                {{ f.leave_type }}
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-xs text-gray-400 mb-1">توضیح</label>
+                                {{ f.note }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label for="{{ form.entry_note.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">{{ form.entry_note.label }}</label>
+                        {{ form.entry_note }}
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 pt-4">
+                    <button type="submit" class="bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-lg shadow-brand-500/20">ذخیره</button>
+                    <a href="{% url 'reports:shift_handover_list' %}" class="text-gray-400 hover:text-white px-4 py-2.5 transition">انصراف</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

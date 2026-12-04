@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}جزئیات تردد پرسنل حراست{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex">
+    <aside class="w-64 bg-darkcard border-l border-darkborder flex flex-col">
+        <div class="p-6 border-b border-darkborder flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-white">سامانه حراست</h2>
+                <p class="text-xs text-gray-500">واحد حفاظت</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="{% url 'reports:shift_handover_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <span class="text-sm font-medium">تردد پرسنل حراست</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-darkcard border-b border-darkborder px-8 py-4 flex items-center justify-between flex-wrap gap-3 pl-20">
+            <div>
+                <h1 class="text-xl font-bold text-white">جزئیات تردد پرسنل حراست</h1>
+                <p class="text-sm text-gray-400 mt-1">{{ log.report_date_jalali }} — گروه {{ log.shift_assignment.group.group_number }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'reports:shift_handover_update' log.pk %}" class="text-sm text-blue-400 hover:text-blue-300 border border-blue-500/30 px-4 py-2 rounded-lg transition">ویرایش</a>
+                {% if request.user.is_admin_role %}
+                <a href="{% url 'reports:shift_handover_delete' log.pk %}" class="text-sm text-red-400 hover:text-red-300 border border-red-500/30 px-4 py-2 rounded-lg transition">حذف</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="p-8 max-w-4xl space-y-6">
+            <!-- خروجی شیفت قبل -->
+            <div class="bg-darkcard border border-yellow-700/30 rounded-xl p-6 space-y-3">
+                <h3 class="text-sm font-bold text-yellow-400">خروجی شیفت قبل</h3>
+                <div class="space-y-2">
+                    {% for entry in log.outgoing_entries.all %}
+                    <div class="flex items-center justify-between bg-darkbg/50 border border-darkborder rounded-lg p-3">
+                        <div>
+                            <p class="text-gray-300 text-sm font-medium">{{ entry.personnel.get_full_name|default:entry.personnel.username }}</p>
+                            {% if entry.note %}<p class="text-xs text-gray-500">{{ entry.note }}</p>{% endif %}
+                        </div>
+                        <div class="text-left">
+                            {% if entry.is_on_leave %}
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">مرخصی — {{ entry.get_leave_type_display }}</span>
+                            {% else %}
+                            <span class="text-gray-300 text-sm">{{ entry.exit_time|time:"H:i"|default:"—" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm">—</p>
+                    {% endfor %}
+                </div>
+                {% if log.exit_note %}
+                <div class="pt-3 border-t border-darkborder">
+                    <p class="text-xs text-gray-500 mb-1">توضیح کلی خروج</p>
+                    <p class="text-gray-300 text-sm whitespace-pre-line">{{ log.exit_note }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ورودی شیفت جدید -->
+            <div class="bg-darkcard border border-green-700/30 rounded-xl p-6 space-y-3">
+                <h3 class="text-sm font-bold text-green-400">ورودی شیفت جدید</h3>
+                <div class="space-y-2">
+                    {% for entry in log.incoming_entries.all %}
+                    <div class="flex items-center justify-between bg-darkbg/50 border border-darkborder rounded-lg p-3">
+                        <div>
+                            <p class="text-gray-300 text-sm font-medium">{{ entry.personnel.get_full_name|default:entry.personnel.username }}</p>
+                            {% if entry.note %}<p class="text-xs text-gray-500">{{ entry.note }}</p>{% endif %}
+                        </div>
+                        <div class="text-left">
+                            {% if entry.is_on_leave %}
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">مرخصی — {{ entry.get_leave_type_display }}</span>
+                            {% else %}
+                            <span class="text-gray-300 text-sm">{{ entry.entry_time|time:"H:i"|default:"—" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm">—</p>
+                    {% endfor %}
+                </div>
+                {% if log.entry_note %}
+                <div class="pt-3 border-t border-darkborder">
+                    <p class="text-xs text-gray-500 mb-1">توضیح کلی ورود</p>
+                    <p class="text-gray-300 text-sm whitespace-pre-line">{{ log.entry_note }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="bg-darkcard border border-darkborder rounded-xl p-6">
+                <div class="flex items-center justify-between text-xs text-gray-500">
+                    <span>ثبت‌کننده: {{ log.created_by.get_full_name|default:log.created_by.username }}</span>
+                    <span>زمان ثبت: {{ log.created_at|date:"Y-m-d H:i" }}</span>
+                </div>
+            </div>
+
+            <a href="{% url 'reports:shift_handover_list' %}" class="inline-block text-gray-400 hover:text-white text-sm">← بازگشت به لیست</a>
+        </div>
+    </main>
+</div>
+{% endblock %}

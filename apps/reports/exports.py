@@ -120,3 +120,51 @@ def export_snapshots():
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+def export_shift_handovers():
+    """خروجی Excel از تردد پرسنل حراست"""
+    from .models import ShiftHandover
+
+    logs = ShiftHandover.objects.filter(is_deleted=False).select_related(
+        "shift_assignment"
+    ).prefetch_related("outgoing_personnel", "incoming_personnel").order_by("-report_date")
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "تردد پرسنل حراست"
+    ws.sheet_view.rightToLeft = True
+
+    headers = [
+        "تاریخ", "گروه شیفت", "پرسنل خروجی", "ساعت خروج", "توضیح خروج",
+        "پرسنل ورودی", "ساعت ورود", "توضیح ورود",
+    ]
+    _style_header(ws, headers)
+
+    for row, log in enumerate(logs, 2):
+        outgoing = ", ".join(p.get_full_name() or p.username for p in log.outgoing_personnel.all())
+        incoming = ", ".join(p.get_full_name() or p.username for p in log.incoming_personnel.all())
+
+        ws.cell(row=row, column=1, value=log.report_date_jalali)
+        ws.cell(row=row, column=2, value=f"گروه {log.shift_assignment.group.group_number}")
+        ws.cell(row=row, column=3, value=outgoing or "*")
+        ws.cell(row=row, column=4, value=log.exit_time.strftime("%H:%M") if log.exit_time else "*")
+        ws.cell(row=row, column=5, value=log.exit_note or "*")
+        ws.cell(row=row, column=6, value=incoming or "*")
+        ws.cell(row=row, column=7, value=log.entry_time.strftime("%H:%M") if log.entry_time else "*")
+        ws.cell(row=row, column=8, value=log.entry_note or "*")
+
+    widths = [12, 12, 30, 12, 25, 30, 12, 25]
+    for col, w in enumerate(widths, 1):
+        ws.column_dimensions[chr(64 + col)].width = w
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    filename = f"shift_handovers_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
